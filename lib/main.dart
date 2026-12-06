@@ -59,23 +59,51 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
   }
 
   Future<void> listen() async {
-    await tts.stop();
-    if (!await stt.initialize()) {
-      setState(() => status = 'MICRO INDISPONIBLE');
-      return;
-    }
-    setState(() {
-      active = true;
-      status = "J'ÉCOUTE...";
-    });
-    await stt.listen(
-      localeId: 'fr_FR',
-      pauseFor: const Duration(seconds: 3),
-      onResult: (r) {
-        if (r.finalResult) ask(r.recognizedWords);
-      },
-    );
+  String heard = '';
+bool listening = false;
+
+Future<void> listen() async {
+  await tts.stop();
+  final ok = await stt.initialize(
+    onError: (e) => setState(() {
+      listening = false;
+      active = false;
+      status = 'ERREUR : ${e.errorMsg}';
+    }),
+    onStatus: (s) {
+      if ((s == 'done' || s == 'notListening') && listening) {
+        listening = false;
+        if (heard.trim().isEmpty) {
+          setState(() {
+            active = false;
+            status = 'RIEN ENTENDU';
+          });
+        } else {
+          ask(heard);
+        }
+      }
+    },
+  );
+  if (!ok) {
+    setState(() => status = 'MICRO INDISPONIBLE');
+    return;
   }
+  heard = '';
+  listening = true;
+  setState(() {
+    active = true;
+    status = "J'ÉCOUTE...";
+  });
+  await stt.listen(
+    localeId: 'fr_FR',
+    listenFor: const Duration(seconds: 30),
+    pauseFor: const Duration(seconds: 3),
+    onResult: (r) {
+      heard = r.recognizedWords;
+      setState(() => shown = heard);
+    },
+  );
+}
 
   Future<void> ask(String q) async {
     if (q.trim().isEmpty) {
