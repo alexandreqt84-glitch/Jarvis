@@ -63,7 +63,8 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
 bool listening = false;
 
 Future<void> listen() async {
-  await tts.stop();
+  await stt.cancel();
+   await tts.stop();
   final ok = await stt.initialize(
     onError: (e) => setState(() {
       listening = false;
