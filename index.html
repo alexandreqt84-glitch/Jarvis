@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr" data-mode="cartes">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06060d">
+<title>ScoreMaster</title>
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ScoreMaster">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme2.css">
+<link rel="stylesheet" href="lisible.css">
+<link rel="stylesheet" href="design3.css">
+<link rel="stylesheet" href="design4.css">
+</head>
+<body data-mode="cartes">
+<header><a class="logo" href="#/"><span>🎲</span> <b>ScoreMaster</b></a><div class="tag"><span class="mtag">🃏 Cartes</span> <span class="ver" data-ver>v2.7.0</span></div></header>
+<div class="modes" id="modes">
+  <button data-a="mode" data-v="cartes">🃏 Cartes</button>
+  <button data-a="mode" data-v="autres">🎲 Autres jeux</button>
+</div>
+<div id="deco" aria-hidden="true"></div>
+<main id="root"></main>
+<nav class="tabs" id="tabs" aria-label="Navigation">
+  <a href="#/" data-p=""><span>🏠</span>Accueil</a><a href="#/nouvelle" data-p="nouvelle"><span>🎮</span>Jouer</a><a href="#/classement" data-p="classement"><span>🏅</span>Classement</a>
+  <a href="#/profil" data-p="profil"><span>👤</span>Profil</a><a href="#/plus" data-p="plus"><span>☰</span>Plus</a>
+</nav>
+<footer><b>ScoreMaster</b> <span data-ver>v2.7.0</span> · © 2026</footer>
+<script src="cat-cartes.js"></script>
+<script src="cat-autres.js"></script>
+<script src="cat-plus.js"></script>
+<script src="cat-populaires.js"></script>
+<script src="cat-populaires2.js"></script>
+<script src="cat-famille.js"></script>
+<script src="cat-ajouts.js"></script>
+<script src="cat-ajouts2.js"></script>
+<script src="cat-ajouts3.js"></script>
+<script src="cat-ajouts4.js"></script>
+<script src="cat-variantes.js"></script>
+<script src="cat-variantes-pop.js"></script>
+<script src="cat-variantes-3.js"></script>
+<script src="cat-variantes-4.js"></script>
+<script src="cat-limites.js"></script>
+<script src="cat-usuel.js"></script>
+<script src="play-solo.js"></script>
+<script src="play-party.js"></script>
+<script src="play-variantes.js"></script>
+<script src="play-jeux4.js"></script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="cloud.js"></script>
+<script src="fx.js"></script>
+<script src="app.js"></script>
+<script src="extras.js"></script>
+<script src="extras2.js"></script>
+<script src="extras3.js"></script>
+<script src="extras4.js"></script>
+<script src="extras5.js"></script>
+<script src="extras6.js"></script>
+<script src="extras7.js"></script>
+<script src="extras8.js"></script>
+<script src="extras9.js"></script>
+<script src="extras10.js"></script>
+<script src="extras11.js"></script>
+<script src="extras12.js"></script>
+<script src="extras13.js"></script>
+<script src="extras14.js"></script>
+  <script src="extras15.js"></script>
+  <script src="extras16.js"></script>
+  <script src="extras17.js"></script>
+  <script src="extras18.js"></script>
+<script src="site.js"></script>
+<script src="titres.js"></script>
+<script src="cadres.js"></script>
+<script src="saisons.js"></script>
+<script src="vitrine.js"></script>
+<script src="admin-config.js"></script>
+<script src="admin.js"></script>
+<script src="moderation.js"></script>
+<script src="extras19.js"></script>
+<script src="extras20.js"></script>
+<script src="extras21.js"></script>
+<script src="extras22.js"></script>
+<script src="extras23.js"></script>
+<script src="extras24.js"></script>
+<script src="extras25.js"></script>
+<script src="extras28.js"></script>
+<script src="extras29.js"></script>
+<script src="extras30.js"></script>
+<script src="extras31.js"></script>
+<script src="extras32.js"></script>
+<script src="extras33.js"></script>
+<script src="extras34.js"></script>
+<script src="extras35.js"></script>
+<script src="extras36.js"></script>
+<script src="extras37.js"></script>
+<script src="extras38.js"></script>
+<script src="lang-en.js"></script>
+<script src="lang-en2.js"></script>
+<script src="lang-en3.js"></script>
+<script src="lang-en4.js"></script>
+<script src="lang-en5.js"></script>
+<script src="lang-en6.js"></script>
+<script src="lang-en7.js"></script>
+<script src="lang-en8.js"></script>
+<script src="lang-en9.js"></script>
+<script src="lang-en10.js"></script>
+<script src="lang-en11.js"></script>
+<script src="lang-en12.js"></script>
+<script src="lang-en13.js"></script>
+<script src="lang-en14.js"></script>
+<script src="lang-en15.js"></script>
+<script src="lang-en16.js"></script>
+<script src="lang-en17.js"></script>
+<script src="lang-en18.js"></script>
+<script src="extras26.js"></script>
+<script src="extras27.js"></script>
+<script src="theme2.js"></script>
+<script src="design3.js"></script>
+<script>
+if ("serviceWorker" in navigator) { const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !window.__rl) { window.__rl = 1; location.reload(); } }); }
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(e => console.log("SW", e)));
+</script>
+</body>
+</html>

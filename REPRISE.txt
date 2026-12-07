@@ -1,0 +1,900 @@
+REPRISE — état du travail (pour continuer : dis à Claude « continue à partir de REPRISE.txt »)
+
+Demande : (1) chercher et ajouter les jeux populaires (cartes + autres), (2) classement PAR JEU,
+(3) livrer avant la fin des crédits avec l'arrêt précis.
+
+TOUT CE QUI � ÉTÉ DEMANDÉ EST FAIT. Rien n'est coupé en plein milieu.
+
+FAIT
+ [x] Recherche web des jeux populaires (Trio, Skyjo, Skull, Quacks, Brass, Châteaux de Bourgogne, Flip 7 ...).
+ [x] Lot 1 CARTES  : server/public/cat-populaires.js   -> 14 jeux (cartes : 25 -> 39).
+ [x] Lot 2 AUTRES  : server/public/cat-populaires2.js  -> 26 jeux (autres : 48 -> 74).
+     Branchés dans index.html et sw.js (FILES, VERSION 1.3.0-pwa4). Aucun id ni nom en double (vérifié).
+ [x] Classement PAR JEU :
+     - #/parjeu : liste des jeux déjà joués (dans Classement > « Par jeu » et dans Classement général).
+     - #/jeu/<id> : classement du jeu (gloire / victoires / réussite, meilleur score, moyenne, records, dernières parties).
+       Avec un compte, les parties de TOUS les comptes sont incluses (cloud.js : Cloud.loadGame).
+     - Boutons « 🏅 Classement » dans Plus > Jeux et règles ; noms de jeux cliquables dans « Ses jeux » d'un profil.
+ [x] Profils des autres joueurs (livré avant) : #/joueur/..., #/joueurs.
+
+ARRÊT PRÉCIS
+ Dernière étape terminée : test de syntaxe + contrôle des doublons du catalogue + test des pages jeu/parjeu avec un faux serveur.
+ Il n'y a PAS d'étape en cours. Prochaine idée si tu veux continuer (rien d'obligatoire) :
+  1. Ajouter des VARIANTES aux nouveaux jeux : cat-variantes.js (format : id: [["Nom","Règle",{target?,low?}], ...]).
+  2. Ajouter des limites de points par manche : cat-limites.js (window.LIM[id] = nombre ou fonction) et seuils cat-usuel.js.
+  3. Classement par jeu avec les stats PUBLIQUES du cloud (aujourd'hui calculé à partir des parties lisibles).
+  4. Plus de jeux : copier un bloc A(...) dans cat-populaires2.js (autres) ou C(...) dans cat-populaires.js (cartes).
+ Rappels : relancer supabase.sql dans Supabase (règle « parties lisibles »), renvoyer TOUS les fichiers modifiés sur GitHub,
+ rouvrir l'appli 2 fois.
+
+SESSION SUIVANTE : idée 1 faite -> server/public/cat-variantes-pop.js (variantes de 40 jeux populaires, branché dans index.html et sw.js, VERSION 1.3.0-pwa5).
+ Idée 2 (limites) non faite : pas de plafond sûr vérifié pour ces jeux (à faire avec les règles officielles).
+
+Fichiers modifiés/ajoutés dans cette session : app.js, cloud.js, style.css, sw.js, index.html, supabase.sql,
+ cat-populaires.js (nouveau), cat-populaires2.js (nouveau), LISEZ-MOI*.txt, REPRISE.txt.
+
+
+=== SESSION 3 (en cours) : demande = (a) plus de SUCCÈS, (b) paramètres et autres pages plus fluides (moins d'infos par page, découpées en sous-pages),
+    (c) envoyer le zip + l'arrêt précis avant la fin des crédits. ===
+PLAN / ÉTAT (cocher au fur et à mesure) :
+ [x] 1. core.js : badges() étendu (~38 succès, par catégorie) + Core.extras(parties, nom)
+ [x] 2. app.js : page #/succes = liste de catégories ; #/succes/<cat> = détail ; « prochains à débloquer » en haut
+ [x] 3. app.js : #/parametres = menu ; sous-pages #/parametres/prefs | sauvegarde | donnees | apropos
+ [x] 4. app.js : #/profil allégé (édition + résumé) ; stats complètes dans #/profil/stats ; menu Plus regroupé
+ [x] 5. style.css (lignes de menu .nav, chevrons) ; sw.js VERSION 1.3.0-pwa6 ; test syntaxe ; zip final
+
+ARRÊT PRÉCIS (session 3) : tout le plan ci-dessus est FAIT, sauf un essai à l'écran sur téléphone (je n'ai pu tester que la syntaxe et le calcul des succès avec de fausses parties).
+ Fichiers touchés : core.js (badges 39 + extras + ACH_CATS), app.js (succes, parametres, plus, profil), style.css (.nav), sw.js (1.3.0-pwa6), cat-variantes-pop.js (session précédente).
+ Prochaines idées (rien d'obligatoire) : sous-pages pour #/aide et #/jeux (liste longue) ; notification « succès débloqué » à la fin d'une partie (comparer badges avant/après dans l'action de fin, app.js ~ S.last = S.cur) ;
+ succès aussi sur le profil des autres joueurs ; limites de points par manche des nouveaux jeux (cat-limites.js).
+ Rappels : renvoyer sur GitHub app.js, core.js, style.css, sw.js, cat-variantes-pop.js, index.html, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+
+=== SESSION 4 (terminée) : demande = les 4 « prochaines idées » de la session 3 ===
+ [x] 1. Notification « succès débloqué » en fin de partie : app.js (unlockedOf + action end : compare les succès avant/après, toast + carte sur #/fin).
+ [x] 2. Succès sur le profil des autres joueurs : app.js (succesCard dans joueurView ; detailStats utilise maintenant les parties du joueur affiché, plus S.hist).
+ [x] 3. Limites de points par manche des jeux populaires : cat-limites.js (seulement les jeux dont les règles bornent le score : Flip 7 = 171 [web], Trio, Hanabi, The Mind, Whist, Papayoo, jeux à 1 point...).
+        Volontairement SANS limite (score non borné ou règles variables) : Brass, Quacks, Châteaux de Bourgogne, Wingspan, 7 Wonders Duel, Cascadia, Sagrada, Patchwork, King of Tokyo, Small World, Rikiki, Bridge, Cambio, Five Crowns, Sushi Go!, Backgammon, Mario Party, Rocket League, Beer-pong.
+ [x] 4. Sous-pages : #/aide (menu) + #/aide/<gloire|niveaux|limites|succes|astuces|nouveautes) ; #/jeux (liste des catégories) + #/jeux/<catégorie>.
+ sw.js VERSION 1.3.0-pwa7 ; style.css (.newbdg, .sdet) ; test de syntaxe + calcul des succès OK (pas d'essai à l'écran sur téléphone).
+ Fichiers touchés : app.js, cat-limites.js, style.css, sw.js, REPRISE.txt.
+ Rappels : renvoyer ces fichiers sur GitHub, rouvrir l'appli 2 fois.
+ Idées restantes : vérifier avec les règles officielles les limites des jeux laissés sans plafond ; succès d'un autre joueur calculés sur ses parties lisibles seulement (stats publiques du cloud) ; recherche dans la liste des jeux.
+
+
+=== SESSION 5 (terminée) : demande = « reprends à REPRISE.txt » (idées restantes de la session 4) ===
+ [x] Recherche dans la liste des jeux : #/jeux a un champ « Chercher un jeu… » (nom ou catégorie, sans accents) ; app.js (jeux : gameDetail, jeuxSearchHtml ; écouteur input #qj), style.css (#jcats[hidden]).
+ sw.js VERSION 1.3.0-pwa8 ; test de syntaxe OK (pas d'essai à l'écran sur téléphone).
+ Fichiers touchés : app.js, style.css, sw.js, REPRISE.txt.
+ NON fait (nécessitent règles officielles / serveur) : limites des jeux laissés sans plafond ; succès d'un autre joueur via stats publiques du cloud.
+ Rappels : renvoyer ces fichiers sur GitHub, rouvrir l'appli 2 fois.
+
+=== SESSION 6 (terminée) : demande = « améliore les pages comme Plus, trop d'informations, c'est moche » ===
+ [x] Classement : en-tête réduit (période + 2 chiffres), liste des joueurs épurée (ligne cliquable vers le profil, plus de détails dépliés),
+     « Ton défi » -> sous-page #/classement/defi ; menu en bas (défi, par jeu, tous les profils).
+ [x] Profil : #/profil = avatar + nom + niveau + 3 chiffres + menu ; formulaire d'édition -> #/profil/modifier ; enregistrement revient sur #/profil.
+ [x] Accueil : carte « Haut du classement » retirée (doublon du Classement). Avatar sans emoji = 🎲 (au lieu de « undefined »).
+ sw.js VERSION 1.3.0-pwa9 ; style.css (.pl.lnk, .prof). Vérifié par captures d'écran au format téléphone (Playwright, fausses parties).
+ Fichiers touchés : app.js, style.css, sw.js, REPRISE.txt.
+ Idées : même découpage pour #/jeu/<id>, #/joueur/..., #/general, #/stats (pages encore denses, non revues), #/partie.
+ Rappels : renvoyer ces fichiers sur GitHub, rouvrir l'appli 2 fois.
+
+
+=== SESSION 7 (terminée) : demande = « fais tout ce que tu as proposé » (analyse des 113 jeux) ===
+ [x] Coop, équipes avec joueurs, feuilles de score, compléter 162, donneur, minuteur, mode TV, Elo par jeu, bilan de l'année,
+     catégorie en double, protection du DELETE serveur. Détail : début de LISEZ-MOI.txt. Fichiers : extras.js (nouveau), core.js, app.js,
+     server.js, cat-populaires2.js, index.html, sw.js (1.3.0-pwa10), style.css.
+ NON fait (à reprendre) : tableau de score partagé en direct (lien/QR, demande un serveur temps réel) ; saisie à la voix ou par photo ;
+   ligues / saisons / tournois à tableau / handicap ; nouveaux jeux jouables (Blackjack, Échecs, Dames, bataille navale, défi du jour) ;
+   assistants de manche pour Tarot, Cribbage, Skyjo (règle du double) ; découper app.js (88 Ko) ; simuler les 96 jeux restants.
+ Rappels : renvoyer tous les fichiers modifiés sur GitHub, rouvrir l'appli 2 fois.
+
+=== SESSION 8 (terminée) : +35 jeux familiaux dans cat-famille.js (voir LISEZ-MOI.txt). Vérifier les règles avec les boîtes de jeu. ===
+
+=== SESSION 9 (terminée) : demande = « Plus mieux trié et moins de lag » ===
+ [x] extras12.js : PAGES.plus reconstruit depuis une liste de 5 groupes (accordéon <details>), remplace les 9 ajouts en chaîne des extras*.js.
+ style.css (.pgrp), index.html, sw.js (2.5.0-pwa28), extras3.js (numéro de version). Syntaxe OK ; pas d'essai à l'écran.
+
+=== SESSION 10 (terminée) : demande = « rajoute des jeux entre potes et en famille » ===
+ [x] cat-ajouts.js : 35 jeux (12 C + 23 A). Aucun id ni nom en double (vérifié par script). index.html, sw.js (2.6.0-pwa29), extras3.js (n° de version).
+ Pas d'essai à l'écran. Idées : variantes (cat-variantes.js) et limites de manche (cat-limites.js) pour ces jeux.
+
+=== SESSION 11 (terminée) : demande = « trucs pour les soirées, catégories dans Que jouer ce soir, plus de jeux partout » ===
+ [x] cat-ajouts2.js : +75 jeux, catégories ajoutées : Enfants, Soirée entre potes, Quiz. Champs facultatifs par jeu : amb (fun|tete|fam|coop|air|apero|enfants) et dur (1|2|3).
+ [x] extras13.js : remplace PAGES.cesoir (filtre catégorie, ambiances Enfants/Potes) ; PAGES.soirees enrichi (Préparer une soirée, Palmarès, Distinctions).
+ index.html, sw.js (2.7.0-pwa30), extras3.js (n° de version). Testé dans un navigateur (Playwright, fausses parties) : aucune erreur.
+ Encore peu fournies : Combinaisons (2), Draft (2), Cartes (3). Idées : variantes (cat-variantes.js) et limites de manche (cat-limites.js) pour les nouveaux jeux.
+
+=== SESSION 12 (terminée) : demande = 2e vague de jeux + outils de soirée (tournoi, équipes au hasard, gages) + filtres dans « Que jouer ce soir ? » ===
+ [x] cat-ajouts3.js : +69 jeux (258 -> 327). Aucun id ni nom en double, aucun min/max/dp incohérent (vérifié par script).
+ [x] extras14.js : page #/soireeoutils (Plus > Entre amis > Outils de soirée) : équipes au hasard, tournoi à élimination directe (qualifiés d'office), gage au hasard (25 gages).
+ [x] extras13.js : filtre « Type de jeu » dans « Que jouer ce soir ? ».
+ index.html, sw.js (2.8.0-pwa31), extras12.js (menu), extras3.js (n° de version), LISEZ-MOI.txt. Syntaxe vérifiée ; pas d'essai à l'écran sur téléphone.
+ Idées : variantes (cat-variantes.js) et limites de manche (cat-limites.js) pour les nouveaux jeux ; tournoi sauvegardé entre deux ouvertures ; gages personnalisables.
+
+=== SESSION 12 (suite, terminée) : v2.8.1 ===
+ [x] cat-variantes-3.js (nouveau, branché index.html + sw.js) : variantes de 14 jeux de cat-ajouts3.js.
+ [x] cat-limites.js : plafonds pour 19 jeux à 1 point par manche/victoire (+ Écarté 3, Motus 2).
+ [x] extras14.js : tournoi sauvegardé (localStorage sm_tournoi). Testé en Node de 3 à 9 joueurs : un champion à chaque fois.
+ sw.js 2.8.1-pwa32. Pas d'essai à l'écran sur téléphone.
+ Idées : gages personnalisables ; variantes/limites des autres jeux de cat-ajouts3.js ; équipes enregistrées dans une partie.
+
+=== SESSION 12 (correctif) : v2.8.2 — chiffres collés dans Plus : style .pgrp injecté par extras12.js (#pgrp-css). Cause probable : style.css ancien en cache sur le téléphone. Pas d'essai à l'écran.
+
+=== SESSION 12 (v2.8.3) : Plus = sections visibles (extras12.js, classes .plg/.plt, style #pgrp-css). L'accordéon .pgrp de style.css n'est plus utilisé. Pas d'essai à l'écran.
+
+=== SESSION 12 (v2.8.4) : Plus = accordéon remis (extras12.js), mise en page injectée (#pgrp-css). Les sections fixes de la v2.8.3 sont abandonnées. Pas d'essai à l'écran.
+
+=== SESSION 12 (v2.8.5) : comptes = Supabase, config.js vide dans le zip. extras14.js : Cloud.cfg complété par localStorage sm_cloud_cfg + formulaire dans PAGES.compte (actions clsave/clclear). Testé en Node, pas sur Supabase réel (pas d'accès réseau ni de clés).
+
+=== SESSION 13 (v2.8.6) : PWABuilder / APK (erreurs « liens des icônes » et « types d'icônes ») ===
+ [x] server.js : un fichier manquant avec extension (.png, .js...) renvoie maintenant 404 au lieu de index.html (cause probable des erreurs PWABuilder :
+     une icône absente du site en ligne répondait « 200 text/html »). Types .ico .jpg .webp .txt ajoutés.
+ [x] manifest.json : icône SVG retirée (les 3 PNG suffisent), orientation, description corrigée, 3 captures (screenshots/*.jpg, 1080x1920, prises avec Playwright).
+ [x] sw.js 2.8.6-pwa37 : l'installation ne plante plus si un fichier manque (allSettled). extras3.js : v2.8.6.
+ Testé en local (Node + Chromium) : manifest/icônes 200 image/png, icône absente 404, service worker « activated », aucune erreur console.
+ A FAIRE par l'utilisateur : envoyer sur le site en ligne TOUT le dossier public, y compris icons/ ET screenshots/ ; ouvrir <site>/icons/icon-192.png (doit afficher le dé) ;
+   relancer le test sur pwabuilder.com. Ensuite Package for stores > Android. Pour le Play Store : assetlinks.json dans /.well-known/ (fourni par PWABuilder).
+
+=== SESSION 14 (v2.9.0) : comptes liés à la création d'une partie + règles supplémentaires cumulables ===
+ [x] app.js : sous chaque nom de joueur, un menu « 🔗 compte » (liste = joueurs du classement, via Cloud.board). Choisir un compte remplit le nom avec son pseudo.
+     La partie enregistre p.comptes (identifiants des comptes liés) et p.par (pseudo du créateur). Le lien est ignoré si le nom a été modifié à la main.
+     Aussi pour les jeux jouables (S.run.comptes -> saveplay).
+ [x] core.js : Core.list() récupère en plus les parties d'AUTRES comptes qui désignent mon compte (requête data->comptes=cs.[uid], lecture seule) ; stockées à part
+     (localStorage sm_parties_shared, jamais recopiées dans mes parties) et ajoutées à Core.hist -> elles comptent dans mes stats, mon profil et le classement général.
+     Étiquette « 🔗 de <pseudo> » dans l'historique. « Supprimer » = masquer chez moi (sm_shared_hidden). cloud.js : _wipeLocal nettoie ces clés.
+ [x] Règles supplémentaires cumulables : cases à cocher à la place du menu « Variante » (S.vs = indices cochés ; nom = « A + B » ; objectifs de toutes les variantes proposés ;
+     limite/usuel/objectif calculés sur le nom combiné) + champ libre « Autre règle » (S.vx) ajouté au nom. Réglages mémorisés dans setup.<jeu> (vs ; vi gardé pour compatibilité).
+ Testé (Playwright + faux Supabase en mémoire, 2 téléphones Alice/Bob) : partie belote 2 variantes + règle perso + Bob lié -> visible dans l'historique de Bob avec stats ;
+   suppression masquée chez Bob, intacte chez Alice ; sans compte : aucun menu de compte, cases de variantes OK. Aucune erreur console. PAS testé sur le vrai Supabase.
+ Limites : Bob voit la partie à l'ouverture de l'appli (pas en direct) ; il ne peut pas la modifier (c'est la partie d'Alice). Si Alice supprime sa partie, elle disparaît chez Bob.
+ Prérequis : supabase.sql à jour (règle « parties lisibles »). sw.js 2.9.0-pwa38, extras3.js v2.9.0.
+
+=== SESSION 15 (v2.9.1, TERMINÉE) : couleur des joueurs sur la courbe « Évolution des scores » ===
+ [x] extras3.js : chaque joueur a une pastille de couleur (input type=color, classe .pc) dans la légende de la courbe (page Partie et page Fin) ; choix mémorisé par nom
+     dans localStorage « sm_pcol » (valable pour toutes les parties) ; bouton « Couleurs par défaut » (ACTIONS.pcreset) ; seule la courbe est redessinée (#sm-chart), la saisie en cours n'est pas perdue.
+ [x] style.css (.cpk), sw.js 2.9.1-pwa39, numéro de version v2.9.1.
+ Testé (Playwright, téléphone 430 px) : changement de couleur, mémorisation après rechargement, réinitialisation, aucune erreur console.
+ ARRÊT : rien d'inachevé, la demande est entièrement faite. Reprendre ici pour la suite.
+ Pas fait / idées : couleurs aussi dans les autres graphiques (courbe de gloire du profil = une seule courbe, couleur du thème) ; couleur synchronisée entre téléphones (aujourd'hui locale à l'appareil) ;
+   test des comptes liés (v2.9.0) sur le VRAI Supabase (testé seulement avec un faux serveur) ; PWABuilder : renvoyer icons/ et screenshots/ sur GitHub puis relancer le test.
+ Rappels : renvoyer tous les fichiers modifiés sur GitHub (extras3.js, style.css, sw.js), rouvrir l'appli 2 fois.
+
+=== SESSION 16 (TERMINÉE) : demande = « continue avec REPRISE.txt + rajoute un coverage pour tester toutes les lignes, quand je le dis » ===
+ [x] outils/coverage.js (NOUVEAU, aucun changement dans l'appli) : mesure la couverture par LIGNE (V8) du code de l'appli ET de server.js.
+     Lancer SEULEMENT quand l'utilisateur le demande (« lance le coverage ») :   node outils/coverage.js [--pas=800] [--graine=N] [--seuil=N] [--visible]
+     Il démarre server.js sur un dossier de données temporaire (jamais les vraies données), ajoute ~30 fausses parties, ouvre l'appli dans Chromium (430 px),
+     visite toutes les pages (#/... trouvées via PAGES + liens), clique / remplit / change les menus au hasard (graine fixe = parcours reproductible),
+     lance les 20 jeux jouables (window.PLAY), appelle toute l'API (400/403/404/304...), puis écrit :
+       outils/coverage-rapport.txt  (tableau par fichier + numéros des lignes NON couvertes + erreurs JavaScript vues pendant le parcours)
+       outils/coverage-html/index.html  (code coloré : vert = exécuté, rouge = jamais exécuté)
+     Les catalogues cat-*.js et config.js sont listés à part (simples données) et ne comptent pas dans le total. sw.js n'est pas mesurable (service worker).
+     Nécessite Playwright (npm i -g playwright && npx playwright install chromium). 300 clics ≈ 2 min ; 800 clics (défaut) ≈ 5 min.
+ Mesure de départ (300 clics, graine 20261128) : TOTAL 71,9 % (2134 / 2969 lignes). Servez-vous du rapport pour voir quoi tester ensuite.
+   Faibles : cloud.js 13 % (demande un vrai Supabase), extras3.js 45 %, play-party.js 48 %, play-variantes.js 60 %, extras8.js 62 %, play-solo.js 65 %, app.js 75 %.
+ Limites : couverture de LIGNES (pas de branches) ; le hasard ne remplace pas de vrais tests de résultat (il détecte les plantages et les lignes jamais atteintes,
+   pas les mauvais calculs) ; les écrans qui demandent des comptes Supabase ne sont pas atteints.
+ Idées : scénarios ciblés pour les pages à faible couverture (fin de partie des jeux jouables, extras3 = courbe, extras8) ; faux Supabase en mémoire pour cloud.js ;
+   --seuil pour bloquer une livraison si la couverture baisse.
+
+=== SESSION 17 (v2.9.2, TERMINÉE) : objectif de points AUTOMATIQUE selon les règles cumulées ===
+ [x] app.js : autoGoal(g, vl) = objectif de base (ou dernier « target » imposé par une règle cochée) puis effets cumulés : { mult: 2 } = ×2, { add: 50 } = +50 (arrondi propre).
+     Le menu « 🎯 Objectif » se règle tout seul à chaque case cochée/décochée (S.goalAuto), avec un message qui explique le calcul. Si l'utilisateur change le menu à la main,
+     son choix est gardé jusqu'à ce qu'il recoche une règle. Réglage mémorisé : redevient « auto » s'il correspond au calcul.
+ [x] cat-variantes.js : « Belote coinchée » a { mult: 2 } (seule règle dont l'effet sur l'échelle des points est certain). Pour d'autres règles : ajouter { mult: n } ou { add: n } en 3e élément.
+ Testé (Playwright) : belote 1000 -> 501 -> 501+coinchée = 1000 -> coinchée seule = 2000 ; skyjo courte+longue = dernier coché (150). sw.js 2.9.2-pwa40, extras3.js v2.9.2.
+ Rappels : renvoyer app.js, cat-variantes.js, sw.js, extras3.js sur GitHub, rouvrir l'appli 2 fois.
+
+=== SESSION 18 (v2.9.3, TERMINÉE) : colonne « Σ manche » dans les tableaux de scores ===
+ [x] app.js : rowTot(m) = total de la manche (somme de tous les joueurs). Colonne ajoutée (en-tête « Σ manche », ligne par manche, et total général en pied) dans les 3 tableaux :
+     page Partie (#/partie), page Fin (#/fin), fiche d'une partie de l'historique. style.css : .tbl .rt (gris, italique, trait à gauche). sw.js 2.9.3-pwa41, extras3.js v2.9.3.
+ Testé (Playwright) : page Partie OK (3 joueurs, décimales 0.1+0.2 = 0.3 OK, aucune erreur). Pages Fin / historique : même code, non vérifiées à l'écran.
+ Idée : option pour afficher plutôt le CUMUL après chaque manche (total courant de chaque joueur).
+
+=== SESSION 19 (v2.9.4, TERMINÉE) : « Exporter TOUT » (tous les comptes) + succès dans les sauvegardes ===
+ [x] cloud.js : Cloud.exportAll() lit profiles + parties (owner,id,data) de TOUS les comptes par pages de 1000 (lecture seule ; les policies RLS laissent déjà lire parties/profiles à tout joueur connecté).
+ [x] app.js : bouton « 🗄️ Exporter TOUT » dans Plus > Paramètres > Mes données (visible seulement si connecté) -> scoremaster-TOUT-AAAA-MM-JJ.json :
+     comptes[] (pseudo, nom, avatar, stats, nb_parties, nb_succes, succes[{emoji,nom,desc}]), parties[] (owner,id,updated_at,data) + games/profile/settings/succes (= mes données, donc le fichier est AUSSI importable
+     avec « Importer une sauvegarde »). succesList(parties, nom) = succès débloqués recalculés depuis les parties. L'export normal « Exporter mes parties » contient maintenant aussi "succes".
+ Limites : les réglages privés des AUTRES comptes (table reglages) ne sont pas lisibles -> à sauvegarder via Supabase ; pas de mots de passe/comptes (utiliser supabase db dump). Les succès sont DÉDUITS des parties : après un import des parties ils reviennent tout seuls.
+ Testé (Playwright, faux Supabase, 1200 parties, 2 comptes) : pagination OK, 24/23 succès, aucune erreur. sw.js 2.9.4-pwa42, extras3.js v2.9.4. Fichiers à renvoyer : app.js, cloud.js, sw.js, extras3.js.
+
+=== SESSION 20 : supabase.sql « ne marche pas » ===
+ Cause probable : Supabase n'expose plus les nouvelles tables de public à l'API (grants automatiques retirés : nouveaux projets 28/04-30/05/2026, projets existants 30/10/2026) -> erreur 42501 « permission denied for table ».
+ [x] supabase.sql : ajout de `grant usage on schema public` + `grant select, insert, update, delete on parties, reglages, profiles to authenticated, service_role` + `revoke all ... from anon` (l'appli n'utilise que des joueurs connectés). Relançable sans risque.
+ [x] LISEZ-MOI-COMPTES.txt : section DÉPANNAGE 42501. Non testé sur un vrai Postgres (pas de réseau ici). Si l'utilisateur a une AUTRE erreur : lui demander le message exact affiché par le SQL Editor.
+
+=== SESSION 21 (v2.10.0, TERMINÉE) : AVENTURE = niveaux, XP, quêtes, ~45 nouveaux succès, raretés (« comme dans un jeu vidéo ») ===
+ [x] extras15.js (NOUVEAU, chargé après extras14.js ; ajouté à index.html et sw.js) : tout est RECALCULÉ depuis les parties (rien à stocker/synchroniser ; réimporter les parties redonne niveau et succès).
+     - XP : partie terminée +10, manche +3 (max 60/partie), victoire +25, podium +10, nouveau jeu +15, jour de jeu +10 (+3/jour de série, max +21), quêtes (+20 chacune, +30 si les 3 du jour, +100 la quête hebdo), succès (commun 10 / rare 25 / épique 60 / légendaire 150).
+     - Niveau n : XP = round(40*(n-1)^1.8) ; grades tous les 5 niveaux : Recrue, Initié, Aventurier, Vétéran, Héros, Paladin, Archimage, Titan, Demi-dieu, Mythe, Divinité (max affiché 99).
+     - Quêtes : 3 quêtes du jour + 1 de la semaine (lundi->dimanche), tirées de façon déterministe par date (donc identiques sur tous les appareils), progression calculée depuis les parties (listes DQ / WQ dans extras15.js : facile d'en ajouter).
+     - Succès : Core.extras et Core.badges sont ENVELOPPÉS (liste NEW) -> 45 nouveaux (84 au total), 2 nouvelles catégories (🧬 Niveaux, 📜 Quêtes) + rareté en 7e élément de chaque succès ; toutes les pages existantes (succès, fiche joueur, toasts de fin de partie) les prennent automatiquement.
+     - Écrans : carte « L'Aventure » sur l'accueil (niveau, XP, flamme, quêtes), page #/aventure (quêtes, raretés, d'où vient l'XP, grades, records), carte niveau sur le profil, carte « ⚡ +N XP » en fin de partie (détail + montée de niveau + confettis/toast),
+       « Niv. N » dans les classements, raretés colorées dans les succès, niveau envoyé au classement en ligne (stats.lvl dans Cloud._mine).
+ Testé (Playwright) : 40 parties simulées -> niv. 14, 84 succès, aucun erreur ; avec les vraies données de l'utilisateur (4 parties) -> niv. 4 Recrue, 452 XP, 9/84 succès.
+ Idées : titres à choisir, cadres d'avatar par grade, coffres, quêtes en coop/équipes, rareté mondiale (% de joueurs), historique des niveaux gagnés.
+ Fichiers touchés : extras15.js (nouveau), app.js, cloud.js, index.html, sw.js (2.10.0-pwa43), extras3.js (v2.10.0), style.css.
+
+=== SESSION 22 (v2.10.1, TERMINÉE) : pseudos écrits à la main + récupération des parties non liées ===
+ Demande (interprétée) : « que ce ne soit pas équipé comme ça [menu 🔗 par joueur] et qu'on puisse écrire les pseudos » + « que ceux qui créent un compte puissent prendre les données de leur compte non lié ».
+ [x] app.js : plus de <select class="ac"> ; accOf(nom)/linked(noms)/lkText : le compte est lié AUTOMATIQUEMENT quand le nom écrit = un pseudo existant (norm : casse/accents ignorés, jamais soi-même) ;
+     ligne « 🔗 compte de … » sous chaque champ (mise à jour à la frappe) ; known() (datalist) inclut les pseudos des comptes. NEED contient maintenant "aventure" et "compte" (sinon la page compte ne profite pas des extras au rechargement).
+ [x] extras16.js (NOUVEAU) : carte « 🔎 Retrouver mes parties » dans Plus > Mon compte : Cloud.rest lit les parties des AUTRES comptes (par pages de 1000), garde celles qui contiennent mon pseudo / nom de profil / un nom saisi,
+     sans mon uid dans data.comptes et pas déjà dans mon historique ; cases à cocher ; « Récupérer » = Core.save({...p, partage: <pseudo du noteur>, recupere: true, comptes:[...,moi]}) -> copie dans MES parties (même id, autre owner : OK avec la clé (owner,id)).
+     Recherche automatique après signup (ACTIONS.signup enveloppé). Les parties originales ne sont pas modifiées (RLS : seul le propriétaire écrit).
+ Testé (Playwright, faux Supabase) : liaison par pseudo (bob_y, chloé), 2 parties non liées trouvées sur 5 (la liée, celle sans moi et celle d'un autre nom exclues), POST ok, historique mis à jour, aucune erreur. sw.js 2.10.1-pwa44, extras3.js v2.10.1.
+ Fichiers : app.js, extras16.js (nouveau), index.html, sw.js, extras3.js, style.css, LISEZ-MOI-COMPTES.txt. Si l'utilisateur voulait dire autre chose par « pas équipé » : lui demander.
+
+=== SESSION 23 (v2.10.2, TERMINÉE) : aide à jour + retrait du champ équipes + choix d'un joueur enregistré ===
+ Demande : « actualise l'aide, enlève le truc d'équipe, repasse sur les pseudos à écrire ou à choisir (select) si déjà enregistrés ».
+ [x] app.js : sous chaque champ de nom, une liste « 👤 Choisir » (select.pk) avec les joueurs déjà enregistrés (parties + comptes). On peut toujours ÉCRIRE le nom à la main ;
+     choisir dans la liste remplit le champ. La liaison automatique avec les comptes (nom = pseudo) est conservée. Style .nmrow dans style.css.
+ [x] extras.js : bloc « Joueurs de l'équipe N » retiré de la création de partie (setupHtml + wrapper ACTIONS.create + S.mb supprimés).
+     Le code de core.js qui gère p.membres reste (anciennes parties). Le libellé « équipe » des jeux à équipes (label()) est inchangé.
+ [x] app.js, page #/aide : 4 nouvelles rubriques (Aventure, Noms des joueurs et comptes, Règles supplémentaires, Soirées et outils), Astuces et Nouveautés mises à jour.
+ [x] core.js VERSION = 2.10.2 (était resté à 1.3.0), extras3.js v2.10.2, sw.js 2.10.2-pwa45.
+ Testé (Playwright, téléphone 430 px) : liste 👤 sur un jeu à équipes, choix d'un nom, pages d'aide, aucune erreur console. Pas testé avec un vrai compte Supabase.
+ Fichiers à renvoyer sur GitHub : app.js, extras.js, core.js, extras3.js, sw.js, style.css, REPRISE.txt. Rouvrir l'appli 2 fois.
+
+=== SESSION 24 (v2.11.0, TERMINÉE) : site réorganisé (« tout en tas ») ===
+ [x] site.js (NOUVEAU, chargé en dernier ; index.html + sw.js) : Plus = recherche + 5 tuiles (Jouer, Jeux et parties, Mes résultats, Entre amis, Application) ; chaque tuile = page #/hub/<id> avec ses pages + courte description.
+     Liste des rubriques = HUBS dans site.js (pour déplacer/ajouter une page : modifier cette liste seulement). Remplace le menu en accordéon d'extras12.js (laissé en place, plus utilisé).
+     Chaque page garde l'onglet Plus allumé (window.TABMAP, lu par app.js) et son bouton « ← <rubrique> » (réécrit depuis « ← Plus » / « ← Accueil »).
+     Accueil : le bouton « Outils » isolé est remplacé par une carte « Raccourcis » (6 tuiles). La page est redessinée une fois tout chargé (avant : après un rechargement sur #/plus, l'ancien menu s'affichait).
+ [x] style.css (.hubgrid, .hubt, .shortg, .nav small), aide > Nouveautés, core.js VERSION 2.11.0, extras3.js v2.11.0, sw.js 2.11.0-pwa46.
+ Testé (Playwright, 430 px) : Plus, 3 rubriques, retours/onglets de 9 pages, recherche, accueil, aucune erreur console. Pas revu : Classement, Profil, Stats, Paramètres (déjà découpés en session 6).
+ Fichiers à renvoyer : site.js (nouveau), index.html, app.js, core.js, extras3.js, sw.js, style.css, REPRISE.txt. Rouvrir l'appli 2 fois.
+
+=== SESSION 25 (v2.11.1, TERMINÉE) : plus de niveaux, noms « cool », explications dans l'Aide ===
+ [x] core.js LEVELS : 8 -> 16 rangs de Gloire (après Légende 800 : Maître du Destin 1200, Seigneur de la Table 1700, Empereur 2400, Roi des Rois 3300, Demi-Dieu du Jeu 4500, Titan Éternel 6000, Dieu des Jeux 8000, ScoreMaster Suprême 10000). 4e élément = phrase d'ambiance.
+ [x] extras15.js GRADES : 11 -> 21 grades d'Aventure jusqu'au niveau 99 (Seigneur du Temps 55 ... ScoreMaster Absolu 99), 4e élément = phrase d'ambiance ; exposé en window.AV_GRADES.
+ [x] app.js, Aide : « Rangs de Gloire » (niveaux) et « Grades d'Aventure » (grades) avec phrases d'ambiance. style.css (.row>span small, .row>b nowrap). sw.js 2.11.1-pwa47, extras3.js v2.11.1.
+ Testé (Playwright) : pages d'aide, aucune erreur. Idée : titres/cadres d'avatar par grade, succès pour les nouveaux rangs.
+
+=== SESSION 26 (v2.11.2, TERMINÉE) : encore plus de niveaux ===
+ [x] core.js LEVELS : 16 -> 25 rangs de Gloire (de Gardien de l'Olympe 13000 à Le ScoreMaster Ultime 100000). « ScoreMaster Suprême » n'est plus le dernier rang.
+ [x] extras15.js GRADES : 21 -> 31 grades (nouveaux paliers aux niveaux 3, 7, 12, 17, 22, 27, 32, 37, 42, 47), liste triée par niveau. Aide : « tous les 2 à 5 niveaux ».
+ sw.js 2.11.2-pwa48, extras3.js v2.11.2. Testé : pages d'aide (25 rangs, 31 grades), aucune erreur.
+
+=== SESSION 27 (v2.12.0, TERMINÉE) : MODE ADMIN réservé au propriétaire (voir LISEZ-MOI-ADMIN.txt) ===
+ Demande : un accès administrateur pour lui seul (tous les succès et déblocages, toutes les modifications), sans changer ce que voient les autres,
+ sans abîmer l'affichage, désactivable.
+ [x] admin.js (NOUVEAU, chargé après site.js) + admin-config.js (NOUVEAU : seulement l'empreinte du code) + outils/code-admin.js (définir/vérifier le code, --pseudo).
+     Caché (7 touches sur la version ou #/admin), code obligatoire (SHA-256 pur JS, car crypto.subtle n'existe pas en http://), blocage après 5 essais,
+     autorisation locale à l'appareil (sm_admin_v1), invalidée si on change le code. Pastille « 🛠 ADMIN » dans l'en-tête sur l'appareil autorisé seulement.
+ [x] HABILLAGE d'affichage seulement, pendant le dessin des pages (Core.__adm, posé par un wrapper de PAGES, sauf fin/jouer/partie/nouvelle/admin) et seulement pour MON nom :
+     Core.badges (tous débloqués, b[7]=1, marqués 🛠), Core.stats (titre de rang de Gloire max, pas les points), extras15 (niveau 99, quêtes faites).
+     Hors rendu (cloud.pushProfile, exports, fin de partie) tout reste réel. extras15 : cache du profil séparé en mode admin (clé « |admin »), profile().adm,
+     advCard ne mémorise pas le niveau « vu » en mode admin.
+ [x] Modifier : #/admin/parties, #/admin/partie/<id> (éditeur JSON validé, id inchangeable, seulement MES parties), #/admin/donnees (réglages/records),
+     bouton « Modifier (admin) » dans l'Historique, journal d'annulation (20 dernières modifs : localStorage sm_admin_log) + bouton ↩️.
+ Testé (Playwright, 400 px, vrai serveur) : code faux/bon, succès tous débloqués + marqués, niveau 99, données réelles inchangées hors rendu, niveau « vu » non pollué,
+ aucun réglage admin synchronisé, édition + refus d'id modifié + annulation (partie et record), désactivation, verrouillage, autre appareil = rien, 7 touches. Aucune erreur JS.
+ Pas testé : avec un vrai compte Supabase (option --pseudo) ni avec le NAS en Docker.
+ Idées : cadres/titres d'avatar par grade ; éditer aussi le profil public ; éditeur visuel de manche (au lieu du JSON).
+ Rappels : renvoyer admin.js, admin-config.js, index.html, sw.js, core.js, extras3.js, extras15.js, style.css, LISEZ-MOI-ADMIN.txt, outils/code-admin.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 28 (v2.13.0, TERMINÉE) : TITRES ÉQUIPABLES ===
+ Demande : « un système de titre équipable ».
+ [x] titres.js (NOUVEAU, chargé après site.js, avant admin.js). Catalogue de 140 titres calculé en direct : 25 rangs de Gloire (selon les points), 31 grades Aventure
+     (selon le niveau), 84 succès (le titre = le nom du succès). Rareté : celle du succès, ou répartie sur 4 paliers pour Gloire/Aventure.
+ [x] On équipe UN titre (réglage « titre » = id g:/a:/s:, synchronisé avec les réglages). Affichage à côté du nom via Aventure.tag (accueil, classement, roi du classement, profil).
+ [x] Public : Cloud._mine() ajoute stats.titre {e,n,r} SEULEMENT si le titre est vraiment gagné (Titres.pub). Les titres des autres viennent de Cloud.board (stats.titre), échappés (E) et tronqués.
+ [x] Page #/titres (Plus › Mes résultats › Titres, + carte « Mon titre » sur le profil) : filtres Gloire / Aventure / Succès / Gagnés, tri gagnés d'abord puis rareté, « NEW » sur les titres gagnés depuis la dernière visite (sm_ttl_seen, local), Voir plus.
+ [x] Mode admin : nouvel interrupteur « Tous les titres » (équipables à l'affichage, marqués 🛠). Un titre offert n'est JAMAIS envoyé au cloud et disparaît quand le mode admin est désactivé.
+ [x] Nouveautés de l'Aide mises à jour ; site.js (hub Mes résultats), cloud.js (1 ligne), sw.js 2.13.0-pwa50, CSS (.ttl, .ttlrow…).
+ Testé (Playwright, 400 px) : catalogue, équipement, refus d'un titre non gagné, affichage nom/classement/profil, titre public, échappement HTML d'un titre d'autrui, titres admin non publics, retour à la normale mode admin off, non-régression du mode admin. Aucune erreur JS.
+ Pas testé : deux vrais comptes Supabase (titre vu par un autre appareil) ; la colonne stats est du JSON libre, aucune migration SQL n'est nécessaire.
+ Idées : titre affiché sur la fiche d'un joueur (#/joueur) ; toast « nouveau titre » à la fin d'une partie ; titres de saison.
+ Rappels : renvoyer titres.js, admin.js, site.js, cloud.js, app.js, index.html, sw.js, core.js, extras3.js, style.css, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 29 (v2.14.0, TERMINÉE) : PLUS DE GLOIRE, DE GRADES, DE NIVEAUX ET DE TITRES ===
+ Demande : ajouter gloire, titres et niveaux en s'inspirant de ce qui existe ailleurs (sites et jeux).
+ Inspirations (recherche web, noms réécrits à la française, rien copié) : échelles de ligues classées (Fer/Bronze/Argent/Or/Platine/Émeraude/Diamant puis Maître/Grand Maître/Challenger, sans divisions au sommet),
+ titres d'échecs (Candidat Maître, Maître, Maître International, Grand Maître), ceintures et dan des arts martiaux / du go, niveaux de Board Game Arena (Débutant, Apprenti, Moyen, Bon, Fort, Expert, Maître), prestiges des jeux vidéo.
+ [x] Gloire : 25 -> 51 rangs (core.js, LEVELS trié par seuil). Nouveaux : Débutant, Curieux, Habitué, Ligues de Bronze/Argent/Or/Platine/Émeraude/Diamant, Candidat Maître, Maître Confirmé, Maître International, Grand Maître,
+     Grand Maître Suprême, Challenger, Souverain, Légende Vivante, Élu des Dieux, … Fragment d'Infini. Les anciens noms et seuils sont inchangés (titres déjà équipés toujours valides).
+ [x] Aventure : 31 -> 87 grades (extras15.js) : ceintures jaune→noire, 1er→10e dan, métiers du jeu (Écuyer, Tacticien, Oracle, Archonte…), 5 sommets avant 99, puis PRESTIGES I→X (niveaux 100→145) et « Au-delà de l'Absolu » (150).
+     Niveau maximal 150 (MAXL, window.AV_MAXL) ; barre pleine et texte « niveau maximal atteint 🎉» au plafond ; le mode admin affiche le niveau 150.
+ [x] Titres : source « ✨ Spécial » (titres.js) : 32 jalons (500/1000/2000 parties, 100/250/500 victoires, taux de victoire, séries de 10/15/20, 30/50/100 jeux, adversaires, jours d'affilée, nuit/matin/week-end, médailles, exploits)
+     + titres de MAÎTRISE par jeu qui grandissent avec le joueur : « Fan · Jeu » (20 parties), « Maître · Jeu » (10 victoires), « Légende · Jeu » (25 victoires). Catalogue : 254 titres pour un joueur débutant, davantage avec le temps.
+ [x] Nouveautés de l'Aide mises à jour ; v2.14.0 / sw 2.14.0-pwa51.
+ Testé (Playwright) : 51 rangs triés, seuils, niveaux 1/29/99/100/150, plafond, titres spéciaux et maîtrise, affichage du titre, filtre Spécial, niveau 150 en admin, non-régression admin + titres. Aucune erreur JS.
+ Idées : divisions III/II/I dans chaque ligue ; titres de saison/mensuels ; Elo par jeu pour des « niveaux » façon Board Game Arena ; cadres d'avatar par ligue.
+ Rappels : renvoyer core.js, extras15.js, extras3.js, titres.js, admin.js, app.js, sw.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 30 (v2.15.0, TERMINÉE) : 7 FONCTIONS CHOISIES PAR QCM ===
+ Choix de l'utilisateur : alerte « Nouveau titre ! », vitrine de profil, cadres d'avatar, divisions de ligue, éditeur de manches visuel (admin), rivalités, saisons mensuelles. (Pas choisi : niveau par jeu.)
+ [x] Divisions : core.js, Core.level() découpe chaque ligue (Bronze, Argent, Or, Platine, Émeraude, Diamant, Core.DIVS) en 3 tiers jusqu'au rang suivant : « Ligue d'Or II ». Champs ajoutés : dv (0..2), div, base. nextNom donne la division suivante.
+     Les anciens rangs (Confirmé, Expert, Maître…) restent intercalés entre les ligues. app.js : message « passe … » aussi pour un changement de division. Les titres g:<nom> utilisent le nom de base de la ligue (inchangé).
+ [x] Alerte « Nouveau titre ! » (titres.js) : wrapper de PAGES.fin ; calc(false, hist) avant/après la partie ; carte avec bouton Équiper ; annoncé une seule fois (localStorage sm_ttl_ann). calc(view, h) accepte maintenant une liste de parties.
+ [x] Vitrine (vitrine.js) : réglage « vitrine » = noms de 3 succès max ; page #/vitrine ; carte sur le profil ; publique via Cloud._mine().vit (seulement du VRAI : succès réellement débloqués + jeu favori) ;
+     affichée sur la fiche des autres joueurs cloud (PAGES.joueur), texte échappé et tronqué.
+ [x] Cadres d'avatar (vitrine.js, AvFrame) : classe fr-<ligue> sur les .av (bronze→ultime, 10 paliers par points de Gloire) et couleur .nmc du nom dans la liste des joueurs. app.js : helper avc(n) + 8 petites retouches. Mode admin : cadre « ultime » sur ton avatar (affichage).
+ [x] Saisons (saisons.js) : mois civil, classement du mois (points de Gloire des parties du mois), page #/saisons ; titres PERMANENTS « Champion / Vice-champion / Podium · mois année » (mois terminé, au moins 2 joueurs et 5 parties, 24 derniers mois).
+ [x] Rivalités (saisons.js) : page #/rivalites, bilan V/N/D par adversaire, Némésis 😈 (≥5 parties, ≥55 % de défaites) et souffre-douleur 🎯 (≥5 parties, ≥60 % de victoires), bouton Revanche (relance la dernière partie jouée avec cet adversaire).
+     Titres spéciaux : Bourreau (10 victoires contre le même), Rival Juré (20 parties contre le même), Revanchard (5 revanches). Hubs : Entre amis (Rivalités, Saisons), Mes résultats (Ma vitrine).
+ [x] Éditeur visuel admin (admin.js) : tableau joueurs × manches (noms, scores, date, terminée), ajouter / supprimer une manche, annulation ↩️ ; le JSON reste dans « Mode avancé » (replié).
+ Testé (Playwright, 400 px) : divisions, alerte de fin de partie, rivalités, saisons, cadres, vitrine (dont HTML malveillant échappé), éditeur visuel (saisie conservée, annulation, nom vide refusé) + non-régression admin / titres / niveaux. Aucune erreur JS.
+ Pas testé : vrais comptes Supabase (vitrine et titre vus par un autre appareil). Saisons et rivalités se calculent avec les parties présentes sur l'appareil.
+ Idées : niveau par jeu (non choisi), saison avec récompense de fin de mois, historique des revanches, cadres personnalisables.
+ Rappels : renvoyer saisons.js, vitrine.js (nouveaux), titres.js, admin.js, core.js, app.js, cloud.js, site.js, index.html, sw.js, extras3.js, style.css, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+
+=== SESSION 31 (v2.15.1, TERMINÉE) : CADRES D'AVATAR PAR NIVEAU (Niv.) ===
+ [x] vitrine.js : AvFrame.lvOf(nom) (niveau d'Aventure : le tien via Aventure.profile, les autres via stats.lvl du cloud), AvFrame.ltier(n) (10 paliers : Niv. 5, 10, 20, 30, 45, 60, 80, 100, 125, 150),
+     AvFrame.cls(nom) renvoie maintenant « fr-<ligue> lv-<palier> » : tous les avatars qui utilisent avc(n) en profitent sans autre modification.
+ [x] style.css : .av.lv-1 … .lv-10 = anneau EXTÉRIEUR (outline, offset 3px) pour ne pas écraser le cadre de ligue (box-shadow) ; styles unis/pointillés/doubles, pulsation aux paliers 9-10 (coupée si « réduire les animations »).
+ [x] sw.js 2.15.1-pwa53. Mode admin « niveau » : le cadre suit le niveau 150 affiché.
+ Pas testé à l'écran (syntaxe seulement). Rappels : renvoyer vitrine.js, style.css, sw.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 32 (v2.16.0, TERMINÉE) : MODE ADMIN AMÉLIORÉ (4 axes choisis) ===
+ [x] Bonus au choix (admin.js, extras15.js, vitrine.js) : réglages admin « v » = {lvl, gl, frl, frn} dans sm_admin_v1 ; SM_ADM.val(k) ; niveau Aventure exact (T(n)), rang de Gloire par index de Core.LEVELS, cadre de ligue / de niveau (AvFrame.TIERS, AvFrame.LT exposés). Cache profile() tient compte de ces choix.
+ [x] Gestion : #/admin/parties (recherche + 🗑️ supprimer), #/admin/joueurs et #/admin/joueur/<nom> (renommer/fusionner, supprimer ses parties), #/admin/export (JSON, CSV, réglages). Annulation « games » (liste de parties avant) dans le journal d'annulation.
+ [x] Interface : accueil admin = menu (#/admin/bonus, parties, joueurs, donnees, export, securite) ; CSS .admlab select.
+ [x] Sécurité : #/admin/securite ; verrouillage auto (clé sm_admin_al, activité mémorisée dans sm_admin_v1.seen) ; journal des actions (clé sm_admin_journal, 100 lignes).
+ Testé (Playwright, 400 px, serveur statique) : toutes les sous-pages, choix niveau 42 / rang / cadres (fr-or lv-4, Aventure niv. 42, classement), fusion Bob->Alice + annulation, suppression + annulation, recherche, export CSV, suppression d'une partie, verrouillage auto + journal. Aucune erreur JS.
+ Piège corrigé : un commentaire // en fin de ligne dans extras15.js avait avalé un « return ».
+ Pas testé : vrai compte Supabase / NAS (suppression et renommage passent par Core.save/Core.remove, donc synchronisés comme d'habitude).
+ Idées : renommer aussi les records best.* et favoris ; code admin changeable depuis l'appli ; fusion de parties ; export d'un seul joueur.
+ Rappels : renvoyer admin.js, extras15.js, vitrine.js, style.css, core.js, extras3.js, sw.js, REPRISE.txt, LISEZ-MOI-ADMIN.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 33 (v2.17.0, TERMINÉE) : BANNISSEMENT ===
+ [x] supabase.sql (racine + server/public) : tables admins et bans, fonctions is_admin() / is_banned(uuid) (security definer), policies : « bans admin » (écriture réservée aux admins), « bans lisibles » ;
+     les policies « parties perso », « reglages perso », « profil perso » refusent l'ÉCRITURE à un banni ; « profils lisibles » et « parties lisibles » masquent les bannis. Le 1er admin s'ajoute à la main (insert into public.admins).
+ [x] cloud.js : Cloud.loadBans() (appelé par loadBoard), Cloud.bans, Cloud.banned, retrait des bannis du classement, bandeau #banBar (Cloud.banBanner) pour le joueur banni.
+ [x] admin.js : page #/admin/bans (vérifie admins, liste des bannis + débannir, recherche + bannir avec motif), actions admban / admunban, entrées du journal, menu admin.
+ Testé (Playwright + FAUX Supabase par interception réseau) : page non-admin (ligne SQL avec l'uuid), admin, ban avec motif, joueur disparu de la liste, déban, bandeau du banni, journal. Aucune erreur JS.
+ PAS testé avec un vrai Supabase : les policies SQL (à lancer et essayer avec un compte test). Idées : bannir par pseudo saisi ; ban temporaire (jusqu'à une date) ; message d'appel ; liste noire de pseudos à l'inscription.
+ Rappels : renvoyer admin.js, cloud.js, style.css, core.js, extras3.js, sw.js, supabase.sql, REPRISE.txt, LISEZ-MOI-ADMIN.txt ; relancer supabase.sql ; rouvrir l'appli 2 fois.
+
+=== SESSION 34 (v2.18.0, TERMINÉE) : ACTIONS DANGEREUSES RÉSERVÉES À L'ADMIN ===
+ Demande : tout ce qui est sécurité / dangereux doit être rangé dans l'admin, pour lui seul.
+ [x] app.js : page Paramètres › Mes données allégée (plus d'« Exporter TOUT », d'import ni de suppression totale ; lien admin si actif) ; ACTIONS.exportall / wipe et le handler importFile refusent hors mode admin.
+ [x] core.js : Core.removeAll(tok) ne fait rien hors mode admin et envoie X-Admin-Token au serveur.
+ [x] server.js : DELETE /api/parties exige X-Confirm ET X-Admin-Token = variable d'environnement ADMIN_TOKEN (comparaison à temps constant) ; sans variable : 403 toujours. docker-compose.yml : ADMIN_TOKEN.
+ [x] admin.js : page #/admin/danger (export de tous les comptes, import, suppression totale avec « SUPPRIMER » + sauvegarde automatique + jeton NAS) ; journal ; menu.
+ [x] Retrait de server/public/supabase.sql et server/public/LISEZ-MOI-COMPTES.txt (dossier public = téléchargeable par tous).
+ Testé (Playwright + vrai server.js) : page publique sans zone dangereuse, wipe/removeAll refusés hors admin, parcours admin (sauvegarde téléchargée, 0 partie), journal, DELETE serveur : 403 sans jeton / 200 avec le bon / 403 avec un mauvais / 403 si ADMIN_TOKEN non défini. Aucune erreur JS.
+ Idées : mot de passe devant le NAS ; limiter l'écriture serveur ; supprimer son propre compte depuis l'appli (RGPD) ; demander le code admin avant chaque action dangereuse.
+ Rappels : renvoyer admin.js, app.js, core.js, extras3.js, sw.js, server/server.js, docker-compose.yml, REPRISE.txt, LISEZ-MOI-ADMIN.txt ; SUPPRIMER les 2 fichiers publics ; redémarrer le NAS avec ADMIN_TOKEN ; rouvrir l'appli 2 fois.
+
+=== SESSION 35 (v2.19.0, TERMINÉE) : SÉCURITÉ REFAITE + VISITEURS ===
+ Base reconstruite : jeux-scores v2.15.0 (complet) + admin 2.16 + ban 2.17 + sécurité 2.18 par-dessus. Les 2 fichiers publics sensibles (supabase.sql, LISEZ-MOI-COMPTES.txt dans server/public) ne sont PAS remis.
+ [x] server.js réécrit : ACCESS_PASSWORD (Basic, tout le site sauf PWA), anti-CSRF, nettoyage des données, limites, jeton admin ≥12 + blocage + copie avant suppression, correctifs (crash URL, traversal, /api 404), en-têtes.
+     Visiteurs : POST /api/visit, GET /api/admin/visitors, POST /api/admin/{ban,unban,forget} (X-Admin-Token) ; fichiers data/visiteurs.json et data/bannis.json ; ban par identifiant d'appareil (X-Visitor) ou IP.
+ [x] admin.js : page #/admin/visiteurs (NAS + comptes Supabase), ping de visite (api/visit), bandeau si banni ; correctif : ouvrir #/admin directement affichait l'accueil.
+ [x] core.js (Core.clean, Core.vid, en-tête X-Visitor), cloud.js (Cloud.rest nettoie les données des autres comptes ; mise à jour quotidienne du profil = « vu »), app.js (photo d'avatar validée/échappée).
+ [x] supabase.sql : contraintes de taille, pseudos propres et uniques. docker-compose.yml : ACCESS_PASSWORD, ADMIN_TOKEN, TRUST_PROXY, ALLOWED_ORIGINS.
+ Testé : outils tests (38 serveur, 14 visiteurs, 9 interface Playwright, nettoyage, mot de passe + service worker). PAS testé : vrai Supabase / vrai NAS.
+ Idées : CSP script-src ; liste noire de pseudos ; ban temporaire ; page d'info RGPD ; limiter les écritures par compte côté SQL.
+
+=== SESSION 36 (v2.20.0, TERMINÉE) : VISITEURS + CONNEXION SUR SUPABASE (pas de NAS) ===
+ [x] supabase.sql : table visiteurs (RLS admin seulement), fonction ping_visit(p_vid, p_dev) security definer appelable par anon (IP/UA lus dans request.headers, anti-remplissage 20/h/IP).
+ [x] admin.js : #/admin/visiteurs réécrite sur Supabase (liste, ban/déban/oublier ; ban d'un visiteur avec compte = ligne dans bans) ; NAS affiché seulement si Core.server et pas de cloud ;
+     #/admin/connexion (7 contrôles + formulaire adresse/clé, clé service_role refusée) ; ping_visit une fois par session (bandeau si banni). core.js 2.20.0, sw.js 2.20.0-pwa58.
+ Testé : tests/sb-test.js (faux Supabase par interception réseau). PAS testé : le SQL sur un vrai Postgres.
+
+=== SESSION 37 (v2.21.0, TERMINÉE) : PHOTO DE PROFIL VISIBLE PAR TOUS ===
+ [x] cloud.js : Cloud.thumb (vignette JPEG 72 px, < 12 Ko) publiée dans profiles.stats.photo avec le profil ; app.js : avHtml(p) (classement, profils, #/general, face()) n'accepte que data:image jpeg/png/webp ; core.js : Core.clean laisse passer ces vignettes.
+ [x] supabase.sql : limite de stats portée à 40 000 octets (À RELANCER). Testé avec faux Supabase (tests/photo-test.js). Chaque joueur doit rouvrir l'appli une fois pour que sa photo soit publiée.
+
+
+=== SESSION 38 (v2.25.0, EN COURS) : AMELIORATIONS CHOISIES PAR QCM ===
+Methode demandee : travailler PETIT A PETIT, tester chaque lot, et AVANT la fin des credits envoyer le zip complet + cet etat precis pour continuer.
+NOTE : les versions 2.21.1 a 2.24.0 (cadres.js = cadres de profil, admin.js = tableau de bord, depannage des comptes, annonce a tous, liste des comptes)
+ n'etaient pas decrites dans ce fichier ; elles existent deja dans le code. Ne pas les refaire.
+
+CHOIX DE L'UTILISATEUR (QCM), par ordre de priorite :
+ 1. COMPTES, SAUVEGARDE, ADMIN
+    [x] Sauvegarde automatique datee + restauration (v2.25.0, extras17.js, page #/sauvegardes, hub Application > Copies automatiques). TESTE (Playwright, serveur statique) : OK.
+    [x] Mot de passe oublie par e-mail (v2.28.0) (e-mail FACULTATIF a l'inscription ; aujourd'hui le pseudo sert d'e-mail interne, voir Cloud.email(pseudo)). Deja existant : depannage admin par SQL (admin.js v2.23.1).
+    [x] Ban TEMPORAIRE (jusqu'a une date) : table bans de supabase.sql + admin.js (#/admin/bans) + cloud.js (Cloud.loadBans / banBanner).
+    [x] LISTE NOIRE de pseudos a l'inscription (table SQL + controle cote cloud.js signup).
+    [x] Admin : GERER LES COMPTES (renommer, reinitialiser, supprimer) - la liste des comptes existe deja (admin.js v2.24.0, CPT).
+    [x] Admin : annonce a tous en bandeau (DEJA FAIT en v2.24.0, table annonces).
+    [x] Admin : MODERATION (signalements de joueurs, scores suspects) - v2.27.0.
+    [x] Admin : STATS DU SITE (visiteurs par jour, comptes, jeux les plus joues) - v2.27.0 (le tableau de bord existant ne faisait que l'etat de sante).
+ 2. JEUX
+    [x] Nouveaux jeux dans 4 categories (v2.29.0, cat-ajouts4.js, 42 jeux : 9 cartes, 12 plateau/duel, 13 video+sport, 8 enfants/quiz/soiree). Aucun doublon id/nom (verifie).
+    [ ] Variantes (cat-variantes-*.js) et limites de points (cat-limites.js) pour les jeux qui n'en ont pas.
+    [x] Jeux jouables : Blackjack, Echecs, Dames, Bataille navale, Defi du jour (v2.30.0, play-jeux4.js).
+    [x] Assistants de manche (Tarot, Cribbage, Skyjo) + photo de la feuille : OPTIONNELS, interrupteurs dans Parametres > Preferences (v2.31.0, extras18.js).
+ 3. PARTIES EN DIRECT : lien pour regarder les scores (lecture seule) + QR code pour rejoindre. Conseil donne : commencer par spectateur en lecture seule via Supabase (table + lecture publique d'une partie par code court), saisie par plusieurs telephones plus tard.
+ 4. AMIS : messages entre joueurs, defis envoyes a un ami, notifications (nouvelle partie, defi).
+ 5. EN PLUS (non classes) :
+    [ ] Succes secrets et plus difficiles ; recompenses de fin de saison (mois) (saisons.js).
+    [ ] Graphiques de stats plus complets ; comparer deux joueurs cote a cote ; historique des revanches (saisons.js, rivalites).
+    [ ] Accessibilite : texte, contraste, daltonisme ; themes de couleurs au choix ; mode ultra leger anti-lag (extras11.js = fluidite) ; appli aussi en anglais.
+    [ ] Accueil plus simple et epure (PAS personnalisable) ; tutoriel au premier lancement ; recherche dans l'Aide (app.js, page #/aide).
+ PAS CHOISIS : niveau par jeu (Elo), cadres/titres personnalisables, liste d'amis a suivre, groupes/ligues prives, appli en dehors de ce qui est liste.
+
+LOT 1 TERMINE (v2.25.0) : sauvegardes automatiques.
+ - extras17.js (NOUVEAU, branche dans index.html apres extras16.js et dans sw.js FILES) : IndexedDB "sm_backups", 1 copie auto/jour (14 max), copies manuelles / "avant restauration" (10 max),
+   contenu = parties + reglages + couleurs courbe + tournoi + mode (JAMAIS session, cle, code admin). Interrupteur localStorage sm_autobk="0".
+   Restauration : "parties manquantes" (Core.save, marche avec un compte) ou "tout remettre" (seulement sans compte, copie "avant" gardee). window.SMBackup expose take/all/addMissing/restoreAll.
+ - site.js : entree "Copies automatiques" dans le hub Application. style.css (.bkc .bkb .bkt). sw.js 2.25.0-pwa76, core.js et extras3.js v2.25.0.
+ - Teste (Playwright 430 px, serveur statique) : copie auto, copie manuelle, recuperation des parties manquantes, restauration complete, aucune erreur JS. PAS teste avec un compte Supabase.
+ - Piege vu au test : avec server.js, Core.list() remplace les parties locales par celles du serveur (une partie locale non envoyee disparait) : pour tester, utiliser un serveur statique ou envoyer les parties au serveur.
+LOTS 2 (v2.26.0) ET 3 (v2.27.0) TERMINES : voir plus bas. PROCHAINE ETAPE : priorite 2 (jeux : cat-ajouts4.js, variantes, limites, jeux jouables), 3, 4, 5 dans l'ordre ci-dessus.
+ Rappel : coche [x] ici au fur et a mesure. Renvoyer sur GitHub tous les fichiers modifies, rouvrir l'appli 2 fois.
+
+=== SESSION 38, LOT 2 (v2.26.0, TERMINE) : ban temporaire + pseudos interdits + gestion des comptes ===
+ [x] supabase.sql (bloc « LOT 2 » en fin de fichier, relancable, A RELANCER) : colonne bans.until (vide = definitif) ; is_banned() ignore un ban echu ;
+     table pseudo_noirs (mot en minuscules, admin seulement) + fonction pseudo_ok(p) appelable sans compte + triggers sur profiles (refus d'un pseudo interdit, admin exempte, simple upsert d'un profil existant non bloque) ;
+     fonctions admin_rename_account(uid, pseudo, email) / admin_reset_account(uid) / admin_delete_account(uid) (security definer, is_admin() obligatoire, refusent soi-meme et les autres admins ; delete supprime aussi auth.users).
+ [x] cloud.js : loadBans lit « until » (repli sans la colonne si le SQL n'est pas relance), ne garde que les bans actifs, Cloud.banned.until ; bandeau avec « Fin de la suspension » ; Cloud.pseudoOk(p) (RPC pseudo_ok, laisse passer en cas d'erreur) appele par signup().
+ [x] admin.js : #/admin/bans = menu de duree (definitif, 1 h, 24 h, 7 j, 30 j) + « jusqu'au » dans la liste (le POST fait un upsert on_conflict=user_id : rebannir change la duree) ;
+     #/admin/noirs (NOUVEAU : ajouter / retirer un mot) ; #/admin/comptes : boutons ✏️ renommer (change aussi l'e-mail interne = Cloud.email(nouveau pseudo), le joueur se connecte avec le NOUVEAU pseudo), ♻️ remise a zero, 🗑️ suppression (pseudo a retaper) ; journal admin. style.css (.admcpb). core.js 2.26.0, extras3.js v2.26.0, sw.js 2.26.0-pwa77.
+ Teste : outils-tests/lot2-test.js (Playwright + faux Supabase ; lancer : NODE_PATH=<node_modules global> node outils-tests/lot2-test.js <dossier du zip>) -> 24/24 OK, aucune erreur JS. PAS teste sur un vrai Postgres / vrai Supabase (SQL ecrit sans pouvoir l'executer).
+ PIEGES vus : config.js du zip contient l'URL Supabase reelle -> un test doit intercepter **/config.js et bloquer les service workers, sinon il vise la vraie base ; un test qui plante laisse un server.js sur le port (le tuer avant de relancer). sb-test.js (ancien) echoue deja a l'etape #admSr (avant ce lot, non corrige).
+ A FAIRE par l'utilisateur : relancer supabase.sql dans Supabase (SQL Editor > Run) ; renvoyer sur GitHub admin.js, cloud.js, style.css, core.js, extras3.js, sw.js, REPRISE.txt, LISEZ-MOI-ADMIN.txt, supabase.sql ; rouvrir l'appli 2 fois.
+ Limites : le renommage change l'e-mail interne : si le joueur utilisait son ancien pseudo pour se connecter, il doit prendre le nouveau ; la liste noire teste « contient le mot » (pas de variantes type l33t) ; pas de ban par date precise (durees fixes).
+
+=== SESSION 38, LOT 3 (v2.27.0, TERMINE) : moderation + stats du site ===
+ [x] supabase.sql (bloc « LOT 3 », relancable, A RELANCER) : table signalements (reporter, cible, motifs, traite) ; un joueur connecte et non banni peut en ENVOYER (max 5/heure, pas contre soi) ; lecture / traitement / suppression : admin seulement.
+ [x] moderation.js (NOUVEAU, charge apres admin.js dans index.html + sw.js FILES) :
+     - fiche d'un joueur en ligne (#/joueur/u:<uid>) : carte « 🚩 Signaler ce joueur » (menu de motifs, ACTIONS.sigsend) ;
+     - #/admin/signalements (a traiter / traites, ✅ traite, 🗑️, liens Bannir et Fiche) ;
+     - #/admin/suspects : analyse des 1000 dernieres parties lisibles (score >= 100000, score illisible, > 300 manches, > 30 joueurs, partie finie sans manche, 2 joueurs au meme nom). INDICES seulement, aucune sanction automatique ;
+     - #/admin/stats : comptes, appareils connus, vus aujourd'hui, visiteurs / nouveaux appareils / parties par jour (14 j), 10 jeux les plus joues (table visiteurs + parties lisibles).
+     admin.js : 3 entrees de menu. core.js 2.27.0, extras3.js v2.27.0, sw.js 2.27.0-pwa78.
+ Teste : outils-tests/lot3-test.js (14/14) + lot2-test.js (24/24, non-regression), faux Supabase, aucune erreur JS. PAS teste sur un vrai Postgres.
+ Limites : stats calculees sur les 1000 dernieres parties et 2000 derniers appareils (pas un historique complet) ; le signalement n'est visible que si le SQL est relance ; pas de notification a l'admin (il ouvre la page).
+ A FAIRE par l'utilisateur : relancer supabase.sql ; renvoyer sur GitHub moderation.js (nouveau), admin.js, index.html, sw.js, core.js, extras3.js, supabase.sql, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 38, LOT 4 (v2.28.0, TERMINE) : e-mail facultatif + mot de passe oublie ===
+ Principe (sans serveur) : Supabase n'envoie le lien de recuperation qu'a l'e-mail du compte. Un compte AVEC e-mail reel se connecte donc avec cet e-mail (le pseudo reste son nom dans l'appli) ;
+ un compte SANS e-mail garde l'ancien systeme (pseudo -> pseudo@scoremaster.app) et ne peut pas recuperer son mot de passe seul (depannage admin par SQL : admin.js > Depannage).
+ [x] cloud.js : Cloud.isMail, pseudoLibre (RPC pseudo_dispo), signup(pseudo, pw, mail) (e-mail facultatif, utilise comme e-mail d'auth, pseudo en metadonnees), login accepte pseudo OU e-mail, recover(mail) (POST auth/v1/recover, redirect_to = site),
+     addEmail(mail) (PUT auth/v1/user), setPassword(pw), resetMode ; a la fin du fichier : retour du lien (#access_token=...&type=recovery) -> connexion (Cloud._after), jeton retire de l'adresse, formulaire « Nouveau mot de passe ».
+ [x] app.js (page #/compte) : champ e-mail facultatif, bouton « Mot de passe oublie », carte « E-mail de recuperation » (comptes connectes), formulaire nouveau mot de passe ; actions cforgot, caddmail, cnewpw, cskippw ; authDo passe l'e-mail a signup.
+ [x] supabase.sql (bloc LOT 4, A RELANCER) : pseudo_dispo(p) ; admin_rename_account ne remplace l'e-mail de connexion QUE s'il est de forme interne. admin.js : le SQL de depannage mot de passe garde aussi un vrai e-mail.
+ core.js 2.28.0, extras3.js v2.28.0, sw.js 2.28.0-pwa79. Teste : outils-tests/lot4-test.js (16/16) + lots 2 et 3 sans regression, faux Supabase. PAS teste avec un vrai Supabase ni un vrai e-mail.
+ A FAIRE par l'utilisateur : relancer supabase.sql ; dans Supabase > Authentication > URL Configuration : mettre l'adresse du site dans « Site URL » ET « Redirect URLs » (sinon le lien ouvre la mauvaise page) ; verifier que l'envoi d'e-mails fonctionne
+   (le service d'e-mail par defaut de Supabase est tres limite : quelques e-mails par heure ; pour un vrai usage, configurer un SMTP dans Authentication > SMTP) ; renvoyer cloud.js, app.js, admin.js, core.js, extras3.js, sw.js, supabase.sql, REPRISE.txt ; rouvrir l'appli 2 fois.
+ Limites : ajouter un e-mail a un compte existant change son identifiant de connexion (il ne se connecte plus par pseudo) ; si « Confirm email » est active dans Supabase, un message de confirmation est envoye ; le renommage admin d'un compte a e-mail ne change pas l'e-mail.
+ Idees : champ pseudo + e-mail dans la meme connexion avec memoire du dernier identifiant ; lien « supprimer mon compte » (RGPD).
+
+=== SESSION 38, LOT 5 (v2.29.0, TERMINE) : 42 nouveaux jeux (cat-ajouts4.js) ===
+ Cartes : Durak, Barbu, Tarneeb, Big Two, Reines endormies, Le Renard dans la foret, Cafard Poker, Regicide, Schnapsen.
+ Plateau/duel : Terraforming Mars, Everdell, Root, Railroad Ink, Cartographes, Star Realms, Hanamikoji, Splendor Duel, Agricola, Jeu du moulin, Mah-jong.
+ Video/sport : Bomberman, Worms, Course auto, FPS en equipe, Arcade retro, Mini-golf, Laser game, Paintball, Baseball, Hockey sur glace, Cricket, Escalade (bloc), Course a pied.
+ Enfants/quiz/soiree : Blind test, Quiz en ligne, Ni oui ni non, Crocodile Dentiste, Billes, Jeu d'elastique, Quatre coins, Sardines, Pub quiz.
+ Branche dans index.html (apres cat-ajouts3.js) et sw.js FILES ; core.js 2.29.0, extras3.js v2.29.0, sw.js 2.29.0-pwa80. Catalogue : 369 jeux (112 cartes, 257 autres) avant les fichiers variantes.
+ Teste : syntaxe, doublons, champs obligatoires, ouverture de #/jeu/<id> (Playwright), aucune erreur JS. Regles RESUMEES de memoire : a verifier avec les boites (surtout Mah-jong, Cartographes, Everdell, scores d'escalade et de course a pied = regles maison).
+ A FAIRE par l'utilisateur : renvoyer sur GitHub cat-ajouts4.js (nouveau), index.html, sw.js, core.js, extras3.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ PROCHAINE ETAPE (priorite 2, suite) : variantes (cat-variantes-4.js) + limites de points (cat-limites.js) pour les nouveaux jeux ; puis jeux jouables (Blackjack, Echecs/Dames, Bataille navale, Defi du jour) ; puis photo + assistants (optionnels) ; puis priorites 3, 4, 5.
+
+=== SESSION 38, LOT 6 (v2.29.1, TERMINE) : variantes + limites des 42 nouveaux jeux ===
+ cat-variantes-4.js (NOUVEAU, branche dans index.html et sw.js) : variantes de 32 jeux de cat-ajouts4.js. cat-limites.js : bloc « Lot v2.29.1 » (plafonds de saisie par manche pour 22 jeux).
+ core.js 2.29.1, extras3.js v2.29.1, sw.js 2.29.1-pwa81. Teste : syntaxe, ids valides, ouverture de l'appli (Playwright), aucune erreur JS. Variantes = regles courantes resumees, a verifier avec les boites.
+ A FAIRE par l'utilisateur : renvoyer cat-variantes-4.js (nouveau), cat-limites.js, index.html, sw.js, core.js, extras3.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ PROCHAINE ETAPE : jeux jouables (Blackjack, Echecs/Dames, Bataille navale, Defi du jour ; modele play-solo.js / play-party.js), puis photo + assistants (optionnels), puis priorites 3, 4, 5.
+
+=== SESSION 38, LOT 7 (v2.30.0, TERMINE) : 5 jeux jouables (play-jeux4.js) ===
+ play-jeux4.js (NOUVEAU, branche dans index.html apres play-variantes.js et dans sw.js) + bloc CSS « v2.30.0 » en fin de style.css (.bd plateaux, .chips, .bjr/.cd cartes, .mmrow defi). Les jeux existants du catalogue (blackjack, echecs, dames, bataille-navale) recoivent play ; le Defi du jour est cree (id defi-du-jour, solo).
+ - ECHECS : regles completes (roque, prise en passant, echec/mat, pat, 50 coups, materiel insuffisant simple) ; moteur VERIFIE par perft officiel (20/400/8902/197281, Kiwipete, position 3). 1 joueur = contre l'IA (blancs), niveaux Facile/Normal/Fort = profondeur 2/3/4 (Fort ~1 s) ; 2 joueurs = meme telephone. Limites : promotion toujours en dame, pas de nulle par repetition, plateau non retourne pour les noirs.
+ - DAMES 10x10 francaises : prise obligatoire et majoritaire, pions qui prennent en arriere, dames volantes ; IA profondeur 2/4/7 ; nulle apres 50 coups de dames sans prise. Limite : si plusieurs prises finissent sur la meme case, la premiere est choisie. Pas teste contre une vraie partie humaine de reference.
+ - BATAILLE NAVALE : contre l'IA seulement (flotte 5-4-3-3-2, melange avant de commencer, IA qui chasse puis acheve). 
+ - BLACKJACK : 1 a 4 joueurs contre la banque, 100 jetons chacun (score = jetons), mises 5-100, blackjack 3:2, doubler, banque tire jusqu'a 17, sabot de 6 jeux. Pas de split ni d'assurance.
+ - DEFI DU JOUR : code de 4 couleurs (6 possibles), meme code pour tous le meme jour (graine = date), 10 essais, 1 partie « officielle » par jour (localStorage sm_daily_AAAA-MM-JJ), serie sm_daily_streak, entrainement avec code au hasard.
+ Catalogue : min/max de blackjack (1-4), echecs, dames (1-2), bataille-navale (1-1) ajustes pour le jeu en appli. core.js 2.30.0, extras3.js v2.30.0, sw.js 2.30.0-pwa82.
+ Teste : Playwright 400 px (coups d'echecs et mat du berger a 2 joueurs, dames 2 joueurs et IA, navale, blackjack a 2, defi), aucune erreur JS ; moteurs testes en Node. Les parties ne sont PAS enregistrees dans le cloud autrement que par le bouton habituel.
+ A FAIRE par l'utilisateur : renvoyer play-jeux4.js (nouveau), style.css, index.html, sw.js, core.js, extras3.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ PROCHAINE ETAPE : saisie par PHOTO + assistants de manche (optionnels, interrupteur dans Parametres), puis priorites 3 (parties en direct), 4 (amis), 5.
+
+=== SESSION 38, LOT 8 (v2.31.0, TERMINE) : assistants de manche + photo de la feuille (extras18.js) ===
+ Deux interrupteurs ETEINTS par defaut dans Plus > Parametres > Preferences : « Assistants de manche » (opt assist) et « Photo de la feuille de score » (opt photo). app.js (liste des preferences), core.js (OPTS), extras18.js (NOUVEAU, branche apres extras17.js dans index.html et sw.js), style.css (bloc v2.31.0).
+ - TAROT (3 a 5 joueurs) : preneur, partenaire (5 j.), contrat (petite/garde/garde sans/garde contre), bouts, points, petit au bout, poignee, chelem -> calcule (25+ecart)xcoef + petit au bout + poignee + chelem et REMPLIT les cases (3 j. : x2 ; 4 j. : x3 ; 5 j. : preneur x2 + partenaire x1, ou seul x4). L'utilisateur valide ensuite lui-meme.
+ - CRIBBAGE : 4 cartes + retournee (ex 5H 5D 5S JC / 5C), crèche ou non -> quinzes, paires, suites, couleur, valet ; AJOUTE le total au joueur choisi. Verifie : 29, 28, 12.
+ - SKYJO : 12 cartes par joueur (3 lignes de 4), colonnes de 3 identiques retirees, doublement du joueur qui a fini s'il n'a pas strictement le plus bas -> remplit les cases.
+ - PHOTO : prise/choix d'une image affichee au-dessus de la manche (zoom au toucher), gardee en memoire seulement (perdue si on quitte l'appli). PAS de lecture automatique des chiffres (pas d'OCR hors ligne, pas d'acces reseau pour une bibliotheque) : c'est une aide a la saisie.
+ Teste : outils-tests/assist-test.js (23 verifications de calcul, node outils-tests/assist-test.js <dossier du zip>) + Playwright 400 px (assistants, remplissage des cases, photo, prefs), aucune erreur JS. Les regles de Tarot sont celles du Tarot francais standard : a comparer avec tes habitudes de table (poignees, petit au bout).
+ A FAIRE par l'utilisateur : renvoyer extras18.js (nouveau), app.js, core.js, extras3.js, index.html, sw.js, style.css, outils-tests/assist-test.js, REPRISE.txt ; rouvrir l'appli 2 fois ; activer les interrupteurs dans les preferences.
+ PROCHAINE ETAPE : priorite 3 (parties en direct : lien spectateur en lecture seule via Supabase + QR code), puis 4 (amis : messages, defis, notifications), puis 5.
+
+=== SESSION 38, LOT 9 (v2.32.0, TERMINE) : LISIBILITE + E-MAIL + SIGNALEMENTS + OUTILS ADMIN ===
+ DEMANDE : « plus lisible, explique comment ca marche, ameliore et ajoute des signalements, des trucs utiles partout (admin et le reste) » (captures : Face a face, Mon compte, Scores suspects).
+ 1) LISIBILITE : cause des noms geants du Face a face = la classe .vs de theme2.css (duel, 56 px) etait aussi utilisee par le Face a face -> classes renommees .h2h / .h2ht / .h2hb (app.js, style.css). Nouveau lisible.css (apres theme2.css, dans index.html et sw.js) : barres du haut/bas presque opaques (le texte de dessous ne transparait plus), titres, boutons 46 px, pastilles .pill, .chips2, .kpi, .sg, blocs details.how. Le Face a face est explique en une phrase sous la liste.
+ 2) E-MAIL : l'erreur « Email address "shadow-monarch@scoremaster.app" is invalid » vient tres probablement de Supabase qui envoie la confirmation a l'ANCIENNE adresse interne (inexistante) (hypothese, non verifiee sur le vrai projet). cloud.js addEmail : essai normal, puis repli sur la fonction SQL set_recovery_email (lot 5) qui change l'e-mail du compte connecte sans confirmation. Messages clairs si le SQL n'est pas relance.
+ 3) SIGNALEMENTS : joueur = 7 motifs + precision (300 car.), 1 signalement par joueur et par jour, 5 par heure ; repli automatique si les colonnes du lot 5 n'existent pas encore (motif + precision fusionnes). Page « Mes signalements et retours » (#/messig, dans Plus > Application et dans Mon compte) : statut (en attente / pris en compte / sans suite), note de l'admin, formulaire de retour (bug, idee, question, autre) et reponses. Admin (moderation.js) : signalements regroupes par joueur, filtres, recherche, Traite / Sans suite avec note, Tout traiter, Rouvrir, export CSV ; scores suspects : noms de jeux, totaux, regles en plus (au-dessus de la limite, que des 0, scores repetes), « Ignorer » (localStorage sm_susp_ign), filtres ; chaque page admin a un bloc « Comment ca marche ».
+ 4) OUTILS : extras19.js (NOUVEAU, charge APRES moderation.js) : tableau de bord admin (#/admin/tableau), page Retours des joueurs (#/admin/retours), carte « A faire » en haut de l'accueil admin, guide « Comment ca marche » dans l'Aide, bloc d'explication dans Mon compte. admin.js (2 entrees de menu), site.js (entree du hub).
+ 5) SQL (supabase.sql, LOT 5, relancable) : set_recovery_email, signalements (type, detail, statut, note_admin, traite_le, policy « voir les miens », anti-doublon 24 h), table retours (+ policies). VALIDE sur un vrai Postgres 16 de test (script complet execute 2 fois sans erreur + essais de droits : outils-tests/lot5-test.sql).
+ TESTE : Playwright 400 px avec une base Supabase simulee (outils-tests/lot5-ui-test.js : signaler, repli sans lot 5, messig, retours, admin, tableau, suspects, e-mail), clair et sombre, aucune erreur JS ; anciens tests (jeux, assistants) toujours OK.
+ A FAIRE par l'utilisateur : (1) coller TOUT supabase.sql dans Supabase > SQL Editor > Run (une seule fois, relancable) ; (2) renvoyer sur GitHub : lisible.css, extras19.js, moderation.js, cloud.js, app.js, admin.js, site.js, style.css, core.js, extras3.js, index.html, sw.js, supabase.sql, REPRISE.txt, LISEZ-MOI.txt, outils-tests/* ; (3) rouvrir l'appli 2 fois ; (4) retenter « Ajouter mon e-mail ».
+ LIMITES : la cause exacte de l'erreur d'e-mail n'est pas verifiee sur le vrai Supabase ; si le repli echoue, desactiver « Secure email change » (Authentication > Providers > Email). Les « scores suspects » sont des indices, rien n'est sanctionne seul. Pas de notification push quand un signalement arrive (l'admin voit la carte « A faire »).
+ PROCHAINE ETAPE : priorite 3 (parties en direct : lien spectateur en lecture seule, table live + fonction live_get, QR code ; cv2 est dispo en Python pour verifier un QR), puis 4 (amis), puis 5.
+
+=== SESSION 38, LOT 10 (v2.33.0, TERMINE) : parties en direct, lien spectateur (extras20.js) ===
+ extras20.js (NOUVEAU, branche apres extras19.js dans index.html + sw.js) : carte « Partager en direct » sur la page Partie (connexion requise) ; envoi des scores toutes les 4 s si changement (table live) ; page spectateur #/live/<code> (sans compte, lecture seule, rafraichie toutes les 5 s) ; arret du partage = suppression de la ligne.
+ supabase.sql : bloc LOT 6 (table live, RLS proprietaire, fonction live_get valable 12 h). sw.js 2.33.0-pwa85. Syntaxe OK ; PAS teste a l'ecran ni sur un vrai Supabase.
+ Limites : pas de QR code (aucune bibliotheque hors ligne ; le lien se partage via la feuille de partage du telephone) ; code de 8 caracteres = secret du lien ; un seul direct a la fois par appareil.
+ A FAIRE par l'utilisateur : relancer supabase.sql ; renvoyer extras20.js (nouveau), index.html, sw.js, supabase.sql, REPRISE.txt ; rouvrir l'appli 2 fois.
+ PROCHAINE ETAPE : QR code (generateur maison), puis priorite 4 (amis : messages, defis, notifications), puis 5.
+
+=== SESSION 38, LOT 11 (v2.33.1, TERMINE) : QR code du direct ===
+ extras20.js : generateur de QR maison (octets, niveau L, versions 1 a 5 = liens jusqu'a 106 caracteres ; window.SMQR.matrix / svg), affiche dans la carte « Partager en direct ». Si le lien est plus long, pas de QR (le lien reste copiable).
+ VERIFIE : 3 liens (1, 53 et 95 caracteres) decodes correctement par OpenCV (QRCodeDetector). Pas teste a l'ecran du telephone. sw.js 2.33.1-pwa86.
+ A FAIRE par l'utilisateur : renvoyer extras20.js, sw.js, REPRISE.txt ; rouvrir l'appli 2 fois (le supabase.sql du lot 6 doit deja avoir ete relance).
+ PROCHAINE ETAPE : priorite 4 (amis : messages, defis, notifications), puis 5.
+
+=== SESSION 38, LOT 12 (v2.34.0, TERMINE) : priorite 4 = messages, defis, notifications (extras21.js) ===
+ extras21.js (NOUVEAU, apres extras20.js dans index.html + sw.js) : page #/messages (liste des conversations, non-lus) et #/messages/<uid> (fil, envoi de message, defi avec choix du jeu). Bouton « Ecrire / defier » sur la fiche d'un joueur en ligne. Entree « Messages et defis » dans Plus > Entre amis (site.js, extras12.js).
+ Notifications : verification toutes les 20 s (appli ouverte) ; toast + notification du navigateur si autorisee (bouton « Activer ») ; compteur de non-lus dans le titre de l'onglet. PAS de notification push appli fermee (demande un serveur push).
+ supabase.sql : bloc LOT 7 (table messages, trigger qui fixe le pseudo expediteur, RLS : voir les siens, 30 envois/heure, bannis exclus, mise a jour de « lu » seulement par le destinataire, suppression des siens). style.css (.msg). sw.js 2.34.0-pwa87.
+ Syntaxe OK ; SQL ecrit sans pouvoir l'executer ; PAS teste a l'ecran ni sur un vrai Supabase. Pas de liste d'amis : on peut ecrire a tout joueur en ligne (les bannis ne peuvent pas envoyer). Signaler un message : pas encore.
+ A FAIRE par l'utilisateur : relancer TOUT supabase.sql ; renvoyer extras21.js (nouveau), site.js, extras12.js, index.html, sw.js, style.css, supabase.sql, REPRISE.txt ; rouvrir l'appli 2 fois.
+ PROCHAINE ETAPE : test Playwright de la messagerie (faux Supabase), signaler/bloquer un expediteur, puis priorite 5.
+
+=== SESSION 38, LOT 13 (v2.34.1, TERMINE) : test messagerie + « Masquer ce joueur » ===
+ outils-tests/msg-test.js (NOUVEAU ; NODE_PATH=<node_modules global> node outils-tests/msg-test.js server/public) : Playwright 400 px + faux Supabase -> liste, fil, marquage « lu », envoi, defi (avec et sans jeu), bouton sur la fiche, entree du hub : tout OK, aucune erreur JS.
+ extras21.js : bouton « Masquer ce joueur » dans un fil (liste locale sm_msg_block ; masque ses messages et notifications sur cet appareil ; re-cliquer pour reafficher). Pour un abus : « Signaler ce joueur » sur la fiche. Version affichee 2.34.1 (core.js, extras3.js), sw.js 2.34.1-pwa88.
+ A FAIRE par l'utilisateur : renvoyer extras21.js, core.js, extras3.js, sw.js, outils-tests/msg-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ PROCHAINE ETAPE : priorite 5 (en plus) : succes secrets, comparer deux joueurs, accessibilite/daltonisme, accueil epure + tutoriel, recherche dans l'Aide.
+
+=== SESSION 38, LOT 14 (v2.35.0, TERMINE) : priorite 5, succes secrets ===
+ core.js : nouvelle categorie « Secrets » (6 succes caches : Lanterne rouge, Sans faute, Jackpot, Joyeuses fetes, Soiree sans fin, Meilleur ennemi) ; tant qu'ils sont verrouilles ils s'affichent « ❓ Succes secret » (nom et regle caches). Core.extras calcule dernier, zero, gros, fete, jourMax, rival. app.js : les secrets ne figurent pas dans « a venir ». Total 45 succes. Calcul verifie en Node avec de fausses parties ; pas d'essai a l'ecran. Version 2.35.0 (sw 2.35.0-pwa89).
+ Reste de la priorite 5 : recompenses de fin de saison, comparer deux joueurs, graphiques, accessibilite/daltonisme/themes, anglais, accueil epure + tutoriel, recherche dans l'Aide.
+ A FAIRE par l'utilisateur : renvoyer core.js, app.js, extras3.js, sw.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 38, LOT 15 (v2.36.0, TERMINE) : accessibilite + CORRECTIF liens directs ===
+ extras22.js (NOUVEAU, apres extras21.js dans index.html + sw.js) : page #/acces (Plus > Application > Accessibilite) : taille du texte (Normal / Grand x1.15 / Tres grand x1.3, applique a #root par CSS zoom), contraste renforce (filtre + bordures), animations reduites ; gardes sur l'appareil (localStorage sm_acces) et appliques des le chargement. Entrees dans site.js et extras12.js.
+ CORRECTIF IMPORTANT : ouvrir directement un lien #/live/<code> (le lien du spectateur / QR), #/messages, #/acces... affichait l'ACCUEIL, car les pages ajoutees par extras*.js n'existaient pas encore au premier dessin. extras22.js redessine une fois la page chargee (evenement load).
+ Test : outils-tests/acces-test.js (reglages, persistance apres rechargement, reinitialisation, hub) OK ; msg-test.js OK ; aucune erreur JS. PAS fait : mode daltonien (l'appli repose surtout sur des emojis et du texte ; pas de filtre de couleur utile). sw.js 2.36.0-pwa90.
+ A FAIRE par l'utilisateur : renvoyer extras22.js (nouveau), site.js, extras12.js, index.html, sw.js, core.js, extras3.js, outils-tests/acces-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ Reste de la priorite 5 : recompenses de fin de saison, graphiques de stats, anglais, accueil epure + tutoriel, recherche dans l'Aide.
+
+=== SESSION 38, LOT 16 (v2.37.0, TERMINE) : recherche dans l'Aide ===
+ app.js (page #/aide) : champ « Chercher dans l'aide… » ; filtre les 11 sujets sur le titre ET le texte (sans accents ni majuscules, tous les mots doivent y etre) ; message « Rien dans l'aide » + bouton vers la recherche de jeux (#/jeux). Ecouteur input dans app.js (id #qa). style.css (.nav a[hidden]). sw.js 2.37.0-pwa91.
+ Test : outils-tests/aide-test.js (11 sujets ; « gloire » -> 4 ; « GLOIRE série » -> 1 ; « zzzz » -> 0 + message) OK, aucune erreur JS.
+ A FAIRE par l'utilisateur : renvoyer app.js, style.css, core.js, extras3.js, sw.js, outils-tests/aide-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ Reste de la priorite 5 : recompenses de fin de saison, graphiques de stats, anglais, accueil epure + tutoriel.
+
+=== SESSION 38, LOT 17 (v2.38.0, TERMINE) : tutoriel au premier lancement ===
+ extras23.js (NOUVEAU, apres extras22.js dans index.html + sw.js) : fenetre de 4 etapes (bienvenue, lancer une partie, gloire/classement, Plus) avec Passer / Suivant ; memorise dans localStorage sm_tuto ; pas affiche si l'appareil a deja des parties ou une partie en cours (considere comme ancien utilisateur), ni sur les liens #/live, #/messages, #/admin. Bouton « Revoir le tutoriel » en bas de la page Aide (#/aide).
+ Test : outils-tests/tuto-test.js (1er lancement, etapes, memorisation, 2e lancement sans tuto, revoir, lien spectateur) OK ; aucune erreur JS. Le cas « ancien utilisateur avec parties » n'est PAS teste automatiquement. sw.js 2.38.0-pwa92.
+ A FAIRE par l'utilisateur : renvoyer extras23.js (nouveau), index.html, sw.js, core.js, extras3.js, outils-tests/tuto-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ Reste de la priorite 5 : recompenses de fin de saison, graphiques de stats, anglais, accueil epure.
+
+=== SESSION 38, LOT 18 (v2.39.0, TERMINE) : bilan de fin de saison ===
+ extras24.js (NOUVEAU, apres extras23.js dans index.html + sw.js) : au premier lancement d'un nouveau mois, fenetre « Saison de <mois> terminee » (rang, gloire, parties, victoires ; mention du titre permanent si podium ; bouton « Voir la saison » -> #/saisons). Meme regle que saisons.js : >= 2 joueurs et >= 5 parties terminees ce mois-la. Vu une seule fois par mois (localStorage sm_saison_vu). Pas affichee avec le tutoriel ou sur #/live, #/messages, #/admin. Les TITRES permanents existaient deja (saisons.js) : rien d'autre n'a ete ajoute en recompense.
+ Test : outils-tests/saison-test.js (6 parties : 2e sur 2, 36 gloire ; pas deux fois ; 3 parties : rien) OK, aucune erreur JS. Pas d'essai sur telephone. sw.js 2.39.0-pwa93.
+ A FAIRE par l'utilisateur : renvoyer extras24.js (nouveau), index.html, sw.js, core.js, extras3.js, outils-tests/saison-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ Reste de la priorite 5 : graphiques de stats, anglais, accueil epure.
+
+=== SESSION 38, LOT 19 (v2.40.0, TERMINE) : graphiques de stats ===
+ extras25.js (NOUVEAU, apres extras24.js dans index.html + sw.js) : page #/graphiques (Plus > Mes resultats > Mes graphiques ; site.js + extras12.js) : parties et victoires par mois (12 mois, barres SVG), repartition victoires / egalites / defaites, taux de victoire par jeu (jeux avec >= 3 parties a plusieurs, top 8). Les parties solo ne comptent pas dans les taux. L'evolution de la gloire (profil) et la carte d'activite (#/activite) existaient deja. Page ajoutee a NEED (app.js) via extras25.js.
+ Test : outils-tests/graph-test.js (sans profil, 14 fausses parties, 24 rectangles SVG, pas de debordement a 400 px, entree du hub) OK, aucune erreur JS. Pas d'essai sur telephone. sw.js 2.40.0-pwa94.
+ A FAIRE par l'utilisateur : renvoyer extras25.js (nouveau), site.js, extras12.js, index.html, sw.js, core.js, extras3.js, outils-tests/graph-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ Reste de la priorite 5 : anglais (gros chantier : tous les textes), accueil epure.
+
+=== SESSION 38, LOT 20 (v2.41.0, TERMINE) : accueil epure ===
+ extras26.js (NOUVEAU, apres extras25.js dans index.html + sw.js) : enveloppe PAGES[""] en dernier ; PAS de reglage (version unique). Ordre : bonjour/Nouvelle partie, partie en cours, L'Aventure, Dernieres parties, Jeu du jour, Raccourcis.
+ L'Aventure : sans profil = carte courte + « Creer mon profil » ; avec profil = niveau/XP/serie, SANS la liste des quetes (elles restent dans #/aventure). Jeu du jour sur une ligne (bouton ▶️). Carte « Dernieres parties » masquee si vide. Raccourcis : Que jouer ?, Historique, Succes, Tout voir (Soirees et Outils restent dans Plus). Si la structure de l'accueil change, le code ne touche a rien (securite).
+ Test : outils-tests/accueil-test.js (nouveau joueur, avec profil + 5 parties, raccourcis, pas de debordement a 400 px, ▶️ -> #/nouvelle) OK, aucune erreur JS ; tuto, saison, graph, aide OK. NOTE : acces-test.js et msg-test.js expirent (clic sur un bouton) dans cet environnement MEME sur le zip v2.40.0 d'origine : probleme du test, pas de l'appli. sw.js 2.41.0-pwa95.
+ A FAIRE par l'utilisateur : renvoyer extras26.js (nouveau), index.html, sw.js, core.js, extras3.js, outils-tests/accueil-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+ LOT 20 (suite)  CORRECTION ORTHO : « Surprise-moi » etait faux -> « Surprends-moi » (app.js). : extras26.js met aussi un trait d'union insecable dans « Surprends-moi », « dis-moi », « celui-ci »... (plus de coupure en fin de ligne) et les boutons .row2 restent sur une ligne.
+ Reste de la priorite 5 : anglais (gros chantier : tous les textes ; a decouper en lots : menus/navigation d'abord). Tout le reste du QCM est fait.
+
+=== SESSION 38, LOT 21 (v2.42.0, TERMINE) : appli en anglais, PHASE 1 ===
+ lang-en.js (NOUVEAU, dictionnaire FR->EN : window.SM_EN exact + window.SM_EN_RE motifs) et extras27.js (NOUVEAU, moteur) ; charges apres extras25.js (lang-en.js, extras26.js, extras27.js) dans index.html + sw.js. sw.js 2.42.0-pwa97.
+ Bouton « EN / FR » rond en haut a gauche de l'en-tete ; choix garde dans localStorage sm_lang ; <html lang> mis a jour. Traduction A L'AFFICHAGE (observateur sur le body) : le texte d'origine est memorise pour revenir en francais. Texte inconnu = reste en francais. API : window.SMLang.get/set/tr.
+ TRADUIT (phase 1) : en-tete, onglets, accueil, Nouvelle partie, Classement, Profil, menu Plus et 4 rubriques, Parametres, Statistiques, Historique, Que jouer ?, Aide (titres des sujets), Joueurs, comptes.
+ PAS TRADUIT (phase 2 a faire) : noms et regles des jeux (cat-*.js), textes longs de l'Aide, page Aventure/succes (noms), Soirees/Outils, Admin, messages d'erreur et toasts, fenetres (tutoriel, bilan de saison), Mon compte (formulaires). Pour ajouter : completer SM_EN dans lang-en.js (cle = texte FR sans emoji de debut) ; pour un texte avec nombre, ajouter un motif dans SM_EN_RE. Voir les textes manquants : fr -> en, ouvrir chaque page et chercher le francais restant.
+ Test : outils-tests/langue-test.js (bascule EN, 6 pages, memorisation apres rechargement, retour FR) OK, aucune erreur JS. Vu a l'ecran (400 px). Pas teste sur telephone.
+ A FAIRE par l'utilisateur : renvoyer lang-en.js et extras27.js (nouveaux), index.html, sw.js, core.js, extras3.js, outils-tests/langue-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ PROCHAINE ETAPE : phase 2 de l'anglais (Aide longue, Succes/Aventure, Soirees/Outils, toasts, fenetres), par petits lots.
+
+=== SESSION 38, LOT 22 (v2.43.0, TERMINE) : anglais, PHASE 2 ===
+ lang-en2.js (NOUVEAU, charge juste apres lang-en.js) : complete window.SM_EN et SM_EN_RE. Traduit : Aventure (quetes, XP, raretes), Succes (categories), Records, Activite, Recap du mois, Bilan de l'annee, Duels, Rivalites, Saisons, Gages, Outils (des, pile ou face, ordre, PV), Preparer une soiree, Sauvegarde, Copies automatiques, Accessibilite, Vitrine, Liste d'envies. Textes non traduits sur ces pages : 530 -> ~217.
+ RESTE (phase 3) : NOMS ET DESCRIPTIONS des 90 succes, des 150 grades d'Aventure (core.js / extras15.js), des 262 titres, phrases longues (aide, explications de sauvegarde, bilan de rivalite), noms des jeux et regles (cat-*.js), noms des jeux dans « Preparer une soiree », Admin, toasts. Methode : lister le francais restant avec un script Playwright qui garde les textes ou SMLang.tr(texte)==null, puis completer lang-en2.js / un lang-en3.js.
+ Test : langue-test.js OK, aucune erreur JS. sw.js 2.43.0-pwa98.
+ A FAIRE par l'utilisateur : renvoyer lang-en2.js (nouveau), index.html, sw.js, core.js, extras3.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 38, LOT 23 (v2.44.0, TERMINE) : anglais, PHASE 3a ===
+ lang-en3.js (NOUVEAU, apres lang-en2.js) : rangs de Gloire (noms + phrases), noms et descriptions des succes, 150 grades d'Aventure (noms + phrases), quetes, sources d'XP, mois abreges. Motifs : « Atteindre N points de Gloire », « Jouer N parties », etc.
+ RESTE (phase 3b) : les 262 TITRES (titres.js : titres d'Aventure/Succes/Saison, deja en partie couverts car memes noms que les grades), phrases longues (Aide, sauvegarde, rivalites, bilans), noms et regles des jeux (cat-*.js), admin, toasts, fenetres (tutoriel, bilan de saison).
+ sw.js 2.44.0-pwa99. A FAIRE par l'utilisateur : renvoyer lang-en3.js (nouveau), index.html, sw.js, core.js, extras3.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 38, LOT 24 (v2.45.0, TERMINE) : anglais, PHASE 3b ===
+ lang-en4.js (NOUVEAU, apres lang-en3.js) : titres (noms + conditions), saisons (mois en toutes lettres et abreges), rivalites, tutoriel, accueil/site (menus), app.js (partie en cours, reglages, toasts, erreurs d'enregistrement), cloud.js (erreurs de compte). extras27.js : un motif (fonction) qui renvoie null est maintenant ignore ; un texte de plusieurs phrases est traduit phrase par phrase quand une phrase est connue.
+ NON traduit : alert()/confirm() natifs du navigateur (ex. « Supprimer cette partie ? »), textes longs de l'Aide, noms et regles des jeux (cat-*.js), Admin (admin.js, extras19.js, moderation.js), Messages/Defis (extras21.js), assistants de manche (extras18.js), Direct (extras20.js), page Sauvegardes (phrases longues).
+ Test : langue-test.js, tuto-test.js OK ; verif a l'ecran en EN du tutoriel, titres et saisons. sw.js 2.45.0-pwa100.
+ PROCHAINE ETAPE (phase 3c) : extras21 (messages), extras18, extras20, extras13/14 puis Aide longue ; cat-*.js en dernier (gros : plusieurs milliers de textes de regles).
+ A FAIRE par l'utilisateur : renvoyer lang-en4.js (nouveau), extras27.js, lang-en2.js, lang-en3.js, index.html, sw.js, core.js, extras3.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 38, LOT 25 (v2.46.0, TERMINE) : anglais, PHASE 3c ===
+ lang-en5.js (NOUVEAU, apres lang-en4.js dans index.html + sw.js) : Messages et defis (extras21), Direct (extras20), Que jouer / soirees (extras13 : titres de bilan), Tournoi / Equipes / 22 gages (extras14), branchement des comptes (extras14), assistants de manche tarot et crib (extras18 : libelles). N'ecrase jamais une traduction deja presente.
+ alert() / confirm() / prompt() natifs : enveloppes (lang-en5.js) ; en « EN » le message est traduit s'il est dans le dictionnaire, sinon il reste en francais.
+ CORRECTIF extras27.js (moteur) : tr1 normalise les traits d'union insecables (U+2011, pose par extras26 dans « Connecte-toi », « dis-moi »...) et les espaces insecables avant la recherche : ces textes n'etaient JAMAIS traduits jusque-la.
+ Test : outils-tests/lang5-test.js (NOUVEAU : messages, soirees, outils, compte en EN ; alert traduit en EN et inchange en FR ; aucune erreur JS) OK ; langue-test.js OK. Vu en texte seulement, pas d'essai a l'ecran du telephone.
+ PAS ENCORE TRADUIT (phase 3d) : Admin (admin.js, extras19.js, moderation.js), page Sauvegardes (phrases longues), Aide longue (corps des sujets), phrases dynamiques des assistants de manche (resultats tarot/crib), titre des notifications du navigateur (« Defi de ... »), puis NOMS ET REGLES DES JEUX (cat-*.js : plusieurs milliers de textes ; a decouper par fichier).
+ A FAIRE par l'utilisateur : renvoyer lang-en5.js (nouveau), extras27.js, index.html, sw.js, core.js, extras3.js, outils-tests/lang5-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ PROCHAINE ETAPE : phase 3d (Aide longue + Sauvegardes, puis Admin), cat-*.js en dernier.
+
+=== SESSION 38, LOT 26 (v2.47.0, TERMINE) : anglais, PHASE 3d (Aide + Sauvegardes + dates) ===
+ lang-en6.js (NOUVEAU, apres lang-en5.js dans index.html + sw.js) : corps des 11 sujets de l'Aide + Nouveautes, page « Sauvegardes automatiques » (extras17), guide « Comment ca marche » ajoute a l'Aide (extras19 : Face a face, Signaler, Ecrire a l'administrateur, E-mail de recuperation, Assistants, Jeux dans l'appli), page « Mes signalements et retours » (extras19) et aide e-mail sur Mon compte.
+ DATES : lang-en6.js enveloppe Date.prototype.toLocaleString / toLocaleDateString / toLocaleTimeString : « fr-FR » ou « fr » devient « en-GB » quand la langue est EN (couvre les ~20 fichiers d'un coup).
+ Test : outils-tests/lang6-test.js (NOUVEAU : 12 pages d'Aide + sauvegardes + messig + compte en EN, compte le francais restant) -> 0 francais restant, aucune erreur JS ; lang5-test.js et langue-test.js OK. Texte seulement, pas d'essai sur telephone.
+ PAS ENCORE TRADUIT (phase 3e) : ADMIN (admin.js, extras19.js pages admin : tableau de bord, retours, signalements ; moderation.js ; extras19 guide admin), assistants de manche : phrases de resultat tarot/crib (extras18), titre des notifications du navigateur (« Defi de ... »), puis NOMS ET REGLES DES JEUX (cat-*.js : plusieurs milliers de textes, a decouper fichier par fichier).
+ A FAIRE par l'utilisateur : renvoyer lang-en6.js (nouveau), index.html, sw.js, core.js, extras3.js, outils-tests/lang6-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ PROCHAINE ETAPE : phase 3e (Admin), puis cat-*.js.
+
+=== SESSION 38, LOT 27 (v2.48.0, TERMINE) : anglais, PHASE 3e (noms de jeux) ===
+ lang-en7.js (NOUVEAU, apres lang-en6.js dans index.html + sw.js) : noms des jeux du catalogue (383 jeux ; seuls les noms qui different en anglais sont traduits, ex. Échecs->Chess, Bataille navale->Battleship, Les Aventuriers du Rail->Ticket to Ride) et les 31 categories (Plis->Trick-taking, Mots->Words...). Verifie a l'ecran en EN : #/jeux, #/nouvelle, #/cesoir.
+ CHOIX : l'ADMIN n'est PAS traduit (reserve a l'utilisateur seul, francophone ; ~250 textes dans extras19.js, moderation.js, admin.js : a faire seulement si demande).
+ PAS ENCORE TRADUIT (phase 3f) : VARIANTES des jeux (cat-variantes*.js : « Partie en 501 », « Belote coinchee »...), REGLES / scoring / vainqueur de chaque jeu (cat-*.js, plusieurs milliers de textes, a decouper fichier par fichier), phrases de resultat des assistants tarot/crib (extras18), titre des notifications du navigateur (« Defi de ... »), texte « 112 jeux en mode Cartes, tries par categorie » (page #/jeux).
+ Test : outils-tests/lang7-test.js (NOUVEAU) + langue-test, lang5-test, lang6-test OK, aucune erreur JS. Texte seulement, pas d'essai sur telephone.
+ A FAIRE par l'utilisateur : renvoyer lang-en7.js (nouveau), index.html, sw.js, core.js, extras3.js, outils-tests/lang7-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ PROCHAINE ETAPE : phase 3f : variantes puis regles, un fichier cat-*.js a la fois (commencer par cat-cartes.js et cat-populaires.js).
+
+=== SESSION 38, LOT 28 (v2.49.0, TERMINE) : anglais, PHASE 3f (lot 1 : regles des jeux de cartes) ===
+ lang-en8.js (NOUVEAU, apres lang-en7.js dans index.html + sw.js) : « But et deroulement », « Comptage des points » et « Fin de partie » + libelles rapides des 39 jeux de cartes de cat-cartes.js (25 jeux : Belote, Coinche, Tarot, Skyjo, Uno, Phase 10, Rami, President, Coeurs, Pique, Scopa, Briscola, Poker, Blackjack, Cribbage, Canasta, Mille Bornes, 6 qui prend, Huit americain, Wizard, Pouilleux, Bataille, Menteur, Gin Rummy, Euchre) et cat-populaires.js (14 jeux : Trio, Flip 7, Hanabi, The Mind, Love Letter, Cambio, Rikiki, Whist, Bridge, Five Crowns, Sushi Go!, Papayoo, Exploding Kittens, Cards Against Humanity). 282 textes. Methode : textes extraits automatiquement des fichiers cat-*.js (cles exactes), traduits a la main ; n'ecrase jamais une traduction existante. Version 2.49.0 (core.js, extras3.js), sw.js 2.49.0-pwa104.
+ Test : outils-tests/lang8-test.js (NOUVEAU : ouvre les 18 categories de cartes en EN, 688 paragraphes lus, 0 texte de ce lot reste en francais ; retour FR OK) ; langue-test.js et lang7-test.js OK, aucune erreur JS. Texte seulement, pas d'essai sur telephone.
+ PAS ENCORE TRADUIT (phase 3g) : regles des jeux « Autres » (cat-plus.js, cat-autres.js, cat-famille.js, cat-ajouts*.js, cat-populaires2.js ; ~1700 textes), VARIANTES (cat-variantes*.js, cat-variantes-pop.js : « Partie en 501 », « Belote coinchee »... leurs noms et regles), regles des assistants tarot/crib, titre des notifications (« Defi de ... »), texte « 112 jeux en mode Cartes » de #/jeux. L'Admin reste volontairement en francais.
+ Methode pour la suite : node extrait les textes d'un ou plusieurs cat-*.js (window.CAT_CARTES / CAT_AUTRES a initialiser en []), les traduire dans l'ordre (fichier idx|texte), puis generer lang-en9.js (meme gabarit que lang-en8.js), le brancher apres lang-en8.js dans index.html + sw.js.
+ A FAIRE par l'utilisateur : renvoyer lang-en8.js (nouveau), index.html, sw.js, core.js, extras3.js, outils-tests/lang8-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+ PROCHAINE ETAPE : phase 3g = variantes des jeux de cartes (cat-variantes.js, cat-variantes-pop.js) puis regles des jeux « Autres ».
+
+=== SESSION 38, LOT 29 (v2.50.0, TERMINE) : anglais, PHASE 3g (variantes) ===
+ lang-en9.js (NOUVEAU, apres lang-en8.js dans index.html + sw.js) : noms et regles de toutes les VARIANTES (cat-variantes.js, -3, -4, cat-variantes-pop.js : ~560 textes, « Partie en 501 », « Belote coinchee »...), objectifs de manche (OBJ : phases de Phase 10, contrats...), libelles de passe du Coeurs, noms de manches des jeux de devinettes. Version 2.50.0, sw.js 2.50.0-pwa105.
+ Test : outils-tests/lang9-test.js (NOUVEAU : 612 textes de variantes ; seuls restent des noms identiques en anglais : Capot, Nil, Omaha, Samba, Oklahoma, Duo, Palifico, Popout, Blitz...) ; langue-test, lang7-test, lang8-test OK, aucune erreur JS. Texte seulement, pas d'essai sur telephone.
+ PAS ENCORE TRADUIT (phase 3h) : REGLES (but, comptage, fin) des jeux « Autres » (cat-plus.js, cat-autres.js, cat-famille.js, cat-ajouts*.js, cat-populaires2.js : ~1700 textes), regles des assistants tarot/crib, titre des notifications (« Defi de ... »), « 112 jeux en mode Cartes » (#/jeux). Admin reste en francais. Methode : voir lot 28 (extraction node des chaines, traduction idx|texte, generation lang-en10.js).
+ A FAIRE par l'utilisateur : renvoyer lang-en9.js (nouveau), index.html, sw.js, core.js, extras3.js, outils-tests/lang9-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 38, LOT 30 (v2.51.0, TERMINE) : anglais, PHASE 3h, partie 1 ===
+ lang-en10.js (NOUVEAU, apres lang-en9.js dans index.html + sw.js) : regles (but, comptage, fin) des jeux de cat-populaires2.js (26 jeux : Quacks, Brass, Wingspan, Pandemic, Skull, Azul...) et de cat-plus.js (Monopoly, Risk, Azul, Splendor, Dixit, Codenames, Perudo, Boggle, Cornhole, Just Dance...). 199 textes. sw.js 2.51.0-pwa106.
+ Test : outils-tests/lang10-test.js (NOUVEAU : compte les textes de regles encore non traduits) -> 1087 sur 1571 restent en francais, dans 295 jeux ; lang8/lang9 OK, aucune erreur JS. Texte seulement.
+ RESTE (phase 3h, parties suivantes) : cat-autres.js (~196 textes), cat-famille.js (~197), cat-ajouts.js (~222), cat-ajouts2.js (~338), cat-ajouts3.js (~280), cat-ajouts4.js (~226) ; puis assistants tarot/crib, notifications « Defi de ... », « 112 jeux en mode Cartes ». Methode : ext3.js (extrait les chaines non encore dans SM_EN : node ext3.js cat-xxx.js > x.json), traduction « idx|texte » dans un .txt, gen.js (x.json x.txt lang-enNN.js version titre) -> brancher apres le precedent. Ces 3 scripts sont dans le zip sous outils-tests/ (ext3.js, gen.js).
+ A FAIRE par l'utilisateur : renvoyer lang-en10.js (nouveau), index.html, sw.js, core.js, extras3.js, outils-tests/lang10-test.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 38, LOT 31 (v2.52.0, TERMINE) : anglais, PHASE 3h, partie 2 ===
+ lang-en11.js (NOUVEAU, apres lang-en10.js dans index.html + sw.js) : regles de cat-autres.js (Yams, Farkle, Scrabble, Rummikub, Qwirkle, Carcassonne, Catan, Dominos, Trivial Pursuit, Molkky, Petanque, Flechettes, Bowling, sports, Time's Up, Pictionary, Mario Kart...) et cat-famille.js (Qwixx, Zombie Dice, Can't Stop, Sequence, Blokus, Takenoko, Yaniv, Tichu, Jaipur, Lost Cities, Set...). 349 textes. sw.js 2.52.0-pwa107.
+ Test : lang10-test.js (reste en francais : voir sa sortie), lang8/lang9/langue OK, aucune erreur JS.
+ RESTE (phase 3h, suite) : cat-ajouts.js, cat-ajouts2.js, cat-ajouts3.js, cat-ajouts4.js (~1070 textes) ; puis assistants tarot/crib, notifications « Defi de ... », « 112 jeux en mode Cartes ». Methode : cd server/public ; node ../outils-tests/ext3.js cat-ajoutsN.js > x.json ; traduire « idx|texte » ; gen (voir lot 30 : outils-tests/gen.js, ou le script du lot 31 qui fusionne plusieurs fichiers).
+ A FAIRE par l'utilisateur : renvoyer lang-en11.js (nouveau), index.html, sw.js, core.js, extras3.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 38, LOT 32 (v2.53.0, TERMINE) : anglais, PHASE 3h, partie 3 ===
+ lang-en12.js (NOUVEAU, apres lang-en11.js dans index.html + sw.js) : regles de cat-ajouts.js (421, Bunco, Shut the box, Des chiffres et des lettres, Pierre-feuille-ciseaux, Karaoke, Jackbox, Among Us, Fall Guys, jeux de combat, Spikeball, Pickleball, Snooker, Machi Koro, Citadelles, Wavelength, Rummy 500, Monopoly Deal, Munchkin, Pokemon, Magic, 31, Dominion...). 222 textes. sw.js 2.53.0-pwa108.
+ RESTE (phase 3h) : cat-ajouts2.js (338 textes), cat-ajouts3.js (280), cat-ajouts4.js (226) ; puis assistants tarot/crib, notifications « Defi de ... », « 112 jeux en mode Cartes ». Dans cat-ajouts2.js, quelques textes courts (fun, air, enfants, tete, coop, apero) sont des etiquettes internes : ne pas les traduire. Methode : cd server/public ; node ../../ext3.js cat-ajoutsN.js > x.json (ext3.js est a la racine du dossier de travail ; copie dans outils-tests/ext3.js) ; traduire « idx|texte » ; generer lang-enNN.js.
+ A FAIRE par l'utilisateur : renvoyer lang-en12.js (nouveau), index.html, sw.js, core.js, extras3.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 38, LOT 33 (v2.54.0, TERMINE) : anglais, PHASE 3h, partie 4 ===
+ lang-en13.js (NOUVEAU, apres lang-en12.js dans index.html + sw.js) : regles de cat-ajouts2.js (Fortnite, Splatoon, Tetris, rugby, foot, Code Names-like, Mysterium, Scotland Yard, escape games, Wordle, Othello, Go, Abalone, Quarto, Awale, Hive, Santorini, Crokinole, Avalon, L'ile interdite, Magic Maze, jeux d'enfants, jeux a boire, casino, Escoba, Omaha, Baccarat, Bezique, Diamant, 6 qui prend-like, Coloretto, The Crew, Fluxx, Speed, Halli Galli, Uno Flip, Yu-Gi-Oh, Lorcana, Coup...). 292 textes. Etiquettes internes (fun, air, enfants, tete, coop, apero, fam) volontairement non traduites. sw.js 2.54.0-pwa109.
+ Test : lang10-test : 390 textes de regles restent en francais (130 jeux) ; lang8/lang9/langue OK, aucune erreur JS.
+ RESTE (phase 3h) : cat-ajouts3.js, cat-ajouts4.js, + ce que lang10-test signale encore ; puis assistants tarot/crib, notifications « Defi de ... », « 112 jeux en mode Cartes ». Methode : cd server/public ; node ../../ext3.js cat-ajoutsN.js > x.json (ou outils-tests/ext3.js), traduire « idx|texte », generer lang-enNN.js.
+ A FAIRE par l'utilisateur : renvoyer lang-en13.js (nouveau), index.html, sw.js, core.js, extras3.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 38, LOT 34 (v2.55.0, TERMINE) : anglais, PHASE 3h, partie 5 ===
+ lang-en14.js (NOUVEAU, apres lang-en13.js dans index.html + sw.js) : regles de cat-ajouts3.js (Poker dice, Pickomino, Stratego, Quoridor, Twister, jeux de cour, sports, Pinochle, Skull King, Ecarte, Dutch Blitz, Spoons, Sette e mezzo, Scopone, Pisti, Joking Hazard, Time Bomb, Rami 51...). 239 textes. sw.js 2.55.0-pwa110.
+ RESTE (phase 3h) : cat-ajouts4.js (226 textes : Terraforming Mars, Everdell, Root, Railroad Ink, Star Realms, Agricola, Mah-jong, jeux video, sports...) + ce que lang10-test signale encore ; puis assistants tarot/crib, notifications « Defi de ... », « 112 jeux en mode Cartes ». Methode : cd server/public ; node ../../ext3.js cat-ajouts4.js > j4.json (ou outils-tests/ext3.js) ; traduire « idx|texte » ; generer lang-en15.js.
+ A FAIRE par l'utilisateur : renvoyer lang-en14.js (nouveau), index.html, sw.js, core.js, extras3.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 38, LOT 35 (v2.56.0, TERMINE) : anglais, PHASE 3h TERMINEE (toutes les regles) ===
+ lang-en15.js (NOUVEAU, apres lang-en14.js dans index.html + sw.js) : regles de cat-ajouts4.js (Terraforming Mars, Everdell, Root, Railroad Ink, Star Realms, Agricola, Mah-jong, jeux video, sports, Durak, Barbu, Tarneeb, Big Two, Schnapsen...) + regles des mini-jeux integres (2048, demineur, memory, taquin, pendu, mastermind, plus ou moins, snake, lights-out, reflexes, pierre-feuille-ciseaux, loup-garou, undercover, code du jour). 250 textes. sw.js 2.56.0-pwa111.
+ Test : outils-tests/lang10-test.js -> 0 texte de regle restant en francais sur 1571 (0 jeu). lang8/lang9/langue OK, aucune erreur JS. Texte seulement.
+ RESTE (phase 3i) : phrases des assistants tarot/crib (comptage guide), titre des notifications (« Defi de ... »), texte « 112 jeux en mode Cartes » de #/jeux, + verification visuelle finale en anglais (parcourir les ecrans pour reperer les textes encore en francais). Admin reste volontairement en francais.
+ A FAIRE par l'utilisateur : renvoyer lang-en15.js (nouveau), index.html, sw.js, core.js, extras3.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 38, LOT 36 (v2.57.0, TERMINE) : anglais, PHASE 3i (ecrans restants) ===
+ lang-en16.js (NOUVEAU, apres lang-en15.js dans index.html + sw.js) : textes d'ecran encore en francais reperes par un parcours automatique : Outils (PV, ordre de jeu), Defis de la semaine (+ titres Debutant... Legende, formules « Du X au Y », « Prochain titre »), Regles maison, Envies, Soirees, Saisons, Par jeu, Sauvegarde, Mes donnees, Aventure (lignes d'XP), Historique (note/souvenir), Partie en direct, TV, Joueurs (« N partie(s) · N 🏆 »), etc. + motifs dynamiques (regex, placees en TETE de SM_EN_RE) + messages de resultat des assistants Tarot / Cribbage / Skyjo (Contrat reussi/chute, quinzes/paires/suites, Totaux...).
+ extras21.js : la notification « Defi de ... » est maintenant « Challenge from ... » en anglais (le nom du jeu est traduit aussi).
+ outils-tests/crawl-en.js (NOUVEAU) : parcourt ~55 ecrans en EN (avec ou sans « seed » = historique factice) et liste les textes encore en francais : node crawl-en.js server/public seed. Resultat : il ne reste que des noms de jeux a parenthese francaise (Awale (Oware), Tag (chat perche), Orchard (Le Verger), Petanque (Boules)...) et des prenoms de joueurs, voulus.
+ Tests : lang10 (0 regle en francais), lang9, lang8, langue, lang7, lang5, lang6, assist-test OK, aucune erreur JS. Texte seulement, pas d'essai sur telephone.
+ RESTE : verification sur ton telephone (ecrans avec vraies donnees, parties en cours, messages recus), eventuelles corrections au fil de l'eau ; l'Admin reste volontairement en francais. Pour traduire un texte oublie : l'ajouter dans lang-en16.js (cle = texte francais sans emoji de tete) ou, si dynamique, une regex dans le bloc RE.unshift.
+ A FAIRE par l'utilisateur : renvoyer lang-en16.js (nouveau), extras21.js, index.html, sw.js, core.js, extras3.js, outils-tests/crawl-en.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+=== SESSION 38, CORRECTIF (v2.57.0-pwa113, TERMINE) : anglais, texte « Limite par manche (automatique) » ===
+ Cause : le moteur (extras27.js, tText) retire l'emoji de tete ET la ponctuation finale (« : ») avant la recherche ; la cle « Limite par manche (automatique) : » (avec deux-points) n'etait donc jamais trouvee sur #/jeux/<categorie>.
+ lang-en16.js : cle sans deux-points ajoutee (« Limit per round (automatic) »). sw.js : VERSION 2.57.0-pwa113.
+ Rappel pour toute future traduction : si le texte se termine par « : » ou « . » apres un emoji, ajouter AUSSI la cle sans la ponctuation finale.
+ Tests : lang10 (0 regle en francais), langue, lang7, lang5, lang6 OK, aucune erreur JS ; crawl-en.js : plus de « Limite par manche » en francais.
+ NB lancement des tests : NODE_PATH=$(npm root -g) node outils-tests/langNN-test.js server/public (lang8-test et assist-test demandent des arguments en plus : voir leur 1re ligne).
+ A FAIRE par l'utilisateur : renvoyer lang-en16.js, sw.js, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+
+=== SESSION 38, LOT 37 (v2.58.0-pwa114, TERMINE) : RGPD — page Confidentialite + suppression du compte ===
+ extras28.js (NOUVEAU, apres extras25.js dans index.html + sw.js) : page #/confidentialite (ce qui est garde, sans / avec compte, appareils visiteurs, comment tout effacer) ; sur #/compte : carte « Supprimer mon compte » (compte connecte seulement : confirmation + saisie du pseudo, puis rpc/delete_my_account, deconnexion, copie locale effacee) et carte « Confidentialite » (tout le monde).
+ supabase.sql : LOT 8 = fonction delete_my_account() (security definer) : efface live, messages, visiteurs lies + auth.users (cascade : parties, reglages, profil, signalements, retours). REFUSE pour un compte banni et pour le DERNIER admin. A RELANCER. SQL ecrit mais NON execute (pas de Postgres ici) ni teste sur un vrai Supabase : essayer d'abord avec un compte de test.
+ lang-en17.js (NOUVEAU, apres lang-en16.js) : traduction EN de la page et des messages (+ regex de la saisie du pseudo). Version 2.58.0 (core.js, extras3.js), sw.js 2.58.0-pwa114.
+ Test : outils-tests/rgpd-test.js (NOUVEAU : sans compte/avec compte, mauvais pseudo, fonction absente, suppression ok, page en EN sans francais restant) OK ; lang10/langue/lang7/lang5/lang6 OK, aucune erreur JS. msg-test.js et acces-test.js expirent (Timeout) AUSSI avec le zip d'origine : pas causes par ce lot (probablement la fenetre du tutoriel).
+ Lancer : NODE_PATH=$(npm root -g) node outils-tests/rgpd-test.js server/public
+ PAS FAIT : supprimer aussi les donnees d'un compte depuis l'Admin ; export des donnees d'un joueur (droit d'acces) ; Auth Supabase : l'utilisateur est supprime via la fonction, la session locale est effacee.
+ A FAIRE par l'utilisateur : relancer TOUT supabase.sql (lot 8) ; renvoyer extras28.js et lang-en17.js (nouveaux), index.html, sw.js, core.js, extras3.js, supabase.sql, REPRISE.txt ; rouvrir l'appli 2 fois ; essayer la suppression avec un compte de TEST.
+
+
+=== SESSION 39, LOT 38 (v2.59.0-pwa115, TERMINE) : VRAIE MESSAGERIE (contacts + groupes) ===
+Demande : « ameliore le systeme de message : une vraie page avec tous les comptes comme des contacts, de vraies fonctions de messagerie, des groupes de discussion, petit a petit ».
+FAIT :
+ [x] extras29.js (NOUVEAU, apres extras28.js dans index.html + sw.js) remplace PAGES.messages :
+     - #/messages = liste des conversations (1 a 1 + groupes melanges, triees par derniere activite), apercu du dernier message, heure, pastille de non-lus, recherche, boutons « Nouveau » et « Groupe ».
+     - #/messages/contacts = TOUS les comptes (Cloud.board) en contacts, ranges par lettre, recherche, avatar/photo, « vu le ».
+     - #/messages/<uid> = discussion 1 a 1 en bulles : separateurs de date (Aujourd'hui / Hier), heure, coches ✓ envoye / ✓✓ lu, suppression d'un message (🗑), Entree = envoyer sur ordinateur (sur telephone : Entree = retour a la ligne + bouton ➤), champ qui grandit, barre d'onglets masquee dans une discussion. Defi + « Masquer ce joueur » conserves (dans « options »).
+     - #/messages/groupe-new = creer un groupe (nom, emoji, membres cochables avec recherche, 30 max).
+     - #/messages/g/<id> = discussion de groupe (nom + avatar de chaque auteur en couleur, non-lus, 🗑 sur ses messages ; l'admin du groupe peut supprimer ceux des autres) ; #/messages/g/<id>/infos = membres, retirer un membre (admin), renommer + emoji (admin), ajouter des membres (admin), quitter, supprimer le groupe (admin).
+     - Mise a jour en direct : toutes les 4 s quand la messagerie est ouverte (sans effacer ce qu'on tape), toutes les 24 s sinon ; notification (toast + Notification du navigateur) pour un message de groupe recu hors de la discussion.
+ [x] extras21.js : expose window.SMMsg (D, load, nameOf, me, on, blk) et appelle SMMsg.onload au lieu de draw() (sinon la page se redessinait et effacait la saisie). Notifications 1 a 1 inchangees.
+ [x] supabase.sql LOT 9 (relancable) : tables groupes, groupe_membres, groupe_messages (+ RLS : seuls les membres lisent/ecrivent ; l'admin du site peut lire) ; fonctions est_membre, est_admin_groupe, creer_groupe, ajouter_membres, quitter_groupe (dernier membre parti = groupe supprime ; dernier admin parti = le plus ancien membre le devient), supprimer_groupe ; limite 120 messages de groupe/heure, 10 groupes/jour, 30 membres. delete_my_account (lot 8) fonctionne sans changement (cascade) : les groupes creees par un compte supprime restent (createur = null).
+ [x] Test : outils-tests/msg2-test.js (NOUVEAU, faux serveur) : liste, contacts + recherche, envoi 1 a 1 par Entree, creation de groupe, message de groupe, reception en direct, infos, ajout de membre, quitter, bouton sur la fiche joueur : tout OK, aucune erreur JS. Captures : outils-tests/msg-liste.png, msg-groupe.png.
+ SQL ecrit mais NON execute sur un vrai Supabase (pas de Postgres ici) : essayer avec 2 ou 3 comptes de test.
+ARRET PRECIS : le lot de base est termine, rien n'est coupe. NON fait (idees pour la suite, dans cet ordre) :
+  1. Traduction EN de la messagerie (nouveau lang-en18.js : « Nouveau message », « Nouveau groupe », « Membres », « Quitter le groupe », « Ecrire un message… », « Aujourd'hui », « Hier », etc. ; regle : si le texte finit par « : » ou « . » apres un emoji, ajouter aussi la cle sans ponctuation) ; l'ecran reste en francais en mode EN en attendant.
+  2. Pastille de messages non lus (1 a 1 + groupes) sur l'onglet « Plus » et sur « Entre amis » (aujourd'hui seulement dans la page Messages et le titre de l'onglet pour le 1 a 1).
+  3. Reponse a un message (citation), reactions emoji, envoi de photos, « en train d'ecrire… », statut « en ligne ».
+  4. Admin : voir/moderer les groupes (policy de lecture deja prevue pour l'admin du site) ; signaler un message de groupe.
+  5. Recherche dans les messages d'une discussion ; epingler une discussion ; couper le son d'un groupe.
+A FAIRE par l'utilisateur : (1) relancer TOUT supabase.sql (racine du zip) dans Supabase > SQL Editor (lot 9) ; (2) renvoyer sur GitHub : extras29.js (nouveau), extras21.js, index.html, sw.js, core.js, extras3.js, supabase.sql, REPRISE.txt (+ outils-tests/msg2-test.js facultatif) ; (3) rouvrir l'appli 2 fois ; (4) tester avec 2-3 comptes : discussion 1 a 1, creer un groupe, ecrire, quitter.
+Lancer le test : NODE_PATH=$(npm root -g) node outils-tests/msg2-test.js server/public   (msg-test.js, l'ancien test, ne correspond plus a la nouvelle page).
+
+
+=== SESSION 39, LOT 39 (v2.59.1-pwa116, TERMINE) : messagerie — anglais + pastille de non-lus ===
+ [x] lang-en18.js (NOUVEAU, apres lang-en17.js dans index.html + sw.js) : dictionnaire EN de tous les textes fixes de la messagerie (contacts, groupes, infos du groupe, alertes, confirmations, toasts) + regex « Defier X » -> « Challenge X ».
+ [x] extras29.js : fonctions L(fr, en) / T() / alert / confirm / toast locales pour les textes construits par le code (apercus « You: », « N members · tap for info », « seen », « Challenge: », « Today / Yesterday », dates en en-GB). Les alertes et toasts passent par le dictionnaire.
+ [x] extras29.js : pastille rouge de non-lus (1 a 1 + groupes) sur l'onglet « Plus » + compteur dans le titre de la fenetre ; mise a jour toutes les 4 s.
+ Tests : msg2-test.js en FR et en EN (SMLANG=en NODE_PATH=$(npm root -g) node outils-tests/msg2-test.js server/public) : OK, aucune erreur JS. Les noms de groupes et messages des joueurs ne sont jamais traduits (voulu).
+ RESTE (idees, dans l'ordre) : reponse a un message (citation) ; reactions emoji ; photos ; « en train d'ecrire… » ; moderation des groupes par l'admin du site + signaler un message de groupe ; recherche dans une discussion ; epingler / couper le son ; pastille aussi sur la ligne « Messages » du menu Entre amis.
+ A FAIRE par l'utilisateur : renvoyer sur GitHub extras29.js, lang-en18.js (nouveaux), extras21.js, index.html, sw.js, core.js, extras3.js, supabase.sql (lot 9 a relancer si pas encore fait), REPRISE.txt ; rouvrir l'appli 2 fois.
+
+
+=== SESSION 39, LOT 40 (v2.60.0-pwa117, TERMINE) : messagerie — reponses (citations) + reactions emoji ===
+ [x] supabase.sql LOT 10 (relancable) : colonne « reponse » (texte cite, 120 car. max) sur messages et groupe_messages ; table reactions (kind u/g, msg_id, user_id, emoji ; 1 reaction par personne et par message) + fonction peut_voir_msg + regles RLS (voir/ajouter/changer/retirer seulement ses reactions, sur les messages qu'on peut lire). A RELANCER.
+ [x] extras29.js : toucher une bulle ouvre une feuille (6 emojis 👍❤️😂😮😢🔥, ↩ Repondre, 📋 Copier, 🗑 Supprimer = ses messages, ou tous ceux du groupe pour l'admin du groupe, Fermer). Les reactions s'affichent sous la bulle (puce « 🔥 2 », ta reaction entouree ; retoucher la puce la retire). Repondre : barre « ↩ Nom : texte » au-dessus de la saisie (✕ pour annuler), la citation s'affiche dans la bulle. Si le SQL lot 10 n'est pas encore lance : le message part quand meme, sans citation (repli automatique) ; les reactions ne s'enregistrent pas.
+ [x] Le bouton 🗑 en ligne sur chaque bulle est remplace par la feuille. Detection de changement de l'affichage par empreinte complete (hs) : une reaction met la bulle a jour sans redessiner la saisie.
+ [x] lang-en18.js : Repondre/Copier/Fermer/Annuler/Copie + messages d'erreur ; test msg2-test.js complete (reaction, retrait, citation groupe et 1 a 1, suppression via la feuille) en FR et EN : OK, aucune erreur JS. Le faux serveur du test trie desormais les messages comme Supabase (plus recents d'abord).
+ RESTE (dans l'ordre) : « en train d'ecrire… » ; photos ; moderation des groupes par l'admin du site + signaler un message de groupe ; recherche dans une discussion ; epingler / couper le son ; pastille sur la ligne « Messages » du menu Entre amis ; toucher une citation = aller au message cite.
+ A FAIRE par l'utilisateur : relancer TOUT supabase.sql (lot 10) ; renvoyer sur GitHub extras29.js, lang-en18.js, index.html, sw.js, core.js, extras3.js, supabase.sql, REPRISE.txt ; rouvrir l'appli 2 fois ; tester avec 2 comptes (reaction, repondre, supprimer).
+
+
+=== SESSION 40, LOT 41 (v2.61.0-pwa118, TERMINE) : messagerie — citation cliquable, recherche dans une discussion, pastille du menu ===
+ [x] extras29.js : toucher une CITATION dans une bulle = aller au message cité (defile jusqu'a lui et le fait clignoter). Le message est retrouve par son texte (la citation ne stocke pas d'id) : le plus recent AVANT la reponse, meme conversation. Si introuvable (supprime) : toast « Message d'origine introuvable ».
+ [x] extras29.js : bouton 🔍 dans l'en-tete de chaque discussion (1 a 1 et groupe) : barre de recherche qui filtre les bulles (mots multiples, sans accents ni majuscules), « Aucun résultat. » si rien ; re-toucher 🔍 ferme la barre. La recherche est remise a zero en changeant de page.
+ [x] extras29.js : pastille rouge des non-lus aussi sur la ligne « Messages » des menus (Entre amis / Plus), mise a jour toutes les 4 s (fonction rowBadge, appelee par badge() et enhance()).
+ [x] lang-en18.js : 4 cles ajoutees (recherche, aucun resultat avec et sans point final, message d'origine introuvable).
+ [x] Version 2.61.0 : core.js, extras3.js, sw.js (2.61.0-pwa118). AUCUN changement SQL (pas de relance de supabase.sql necessaire).
+ Test : outils-tests/msg2-test.js complete (citation -> message surligne, recherche « chaud » = 1 bulle, recherche vide, fermeture, pastille de la ligne Messages) en FR et en EN : OK, aucune erreur JS ; lang10/langue/lang7/lang5/lang6 OK.
+ Lancer : NODE_PATH=$(npm root -g) node outils-tests/msg2-test.js server/public   (SMLANG=en pour l'anglais)
+ RESTE (dans l'ordre) : « en train d'ecrire… » ; photos ; moderation des groupes par l'admin du site + signaler un message de groupe ; epingler une discussion / couper le son d'un groupe ; statut « en ligne ».
+ A FAIRE par l'utilisateur : renvoyer sur GitHub extras29.js, lang-en18.js, core.js, extras3.js, sw.js, REPRISE.txt, LISEZ-MOI.txt ; rouvrir l'appli 2 fois ; essayer sur telephone (toucher une citation, 🔍 dans une discussion, pastille sur la ligne Messages). Pas de SQL a relancer.
+
+
+=== SESSION 40, LOT 42 (v2.62.0-pwa119, TERMINE) : messagerie — epingler une discussion + couper le son d'un groupe ===
+ [x] extras29.js : 📌 Epingler (1 a 1 : dans « options » de la discussion ; groupe : infos du groupe > Reglages) = reste en haut de la liste. 🔇 Couper le son (GROUPES seulement) : plus de toast/notification, plus de pastille rouge comptee (pastille grise dans la liste, 🔇 a cote du nom). Stockage local au telephone : localStorage sm_msg_pins et sm_msg_mute (pas de SQL, non synchronise entre appareils).
+ [x] Version 2.62.0 (core.js, extras3.js), sw.js 2.62.0-pwa119. Test msg2-test.js complete (FR + EN) : OK, aucune erreur JS ; lang10/langue/lang6 OK.
+ RESTE : « en train d'ecrire… » (demande une table/SQL, lot 11) ; photos ; moderation des groupes par l'admin + signaler un message de groupe ; statut « en ligne » ; couper le son d'un 1 a 1.
+ A FAIRE par l'utilisateur : renvoyer extras29.js, core.js, extras3.js, sw.js, REPRISE.txt, LISEZ-MOI.txt ; rouvrir l'appli 2 fois. Pas de SQL.
+
+
+=== SESSION 40, LOT 43 (v2.63.0-pwa120, TERMINE) : messagerie — signaler un message ===
+ [x] extras29.js : feuille d'un message (toucher la bulle) > « 🚩 Signaler ce message » (messages des AUTRES, 1 a 1 et groupes). Demande une raison (prompt), puis insere dans la table EXISTANTE « signalements » (cible = auteur, motif = « Message de groupe/privé : « extrait » — raison », 200 car. max, < et > retires). Apparait dans Admin > Signalements. Limite existante : 5 signalements/heure. Aucun SQL.
+ [x] lang-en18.js : 3 messages d'erreur. Test msg2-test.js (FR + EN) OK, aucune erreur JS ; lang10/langue/lang6 OK. Version 2.63.0, sw.js 2.63.0-pwa120.
+ RESTE : « en train d'ecrire… » (SQL lot 11) ; photos ; vue des groupes cote Admin (policy de lecture deja prevue en SQL lot 9) ; statut « en ligne » ; couper le son d'un 1 a 1.
+ A FAIRE par l'utilisateur : renvoyer extras29.js, lang-en18.js, core.js, extras3.js, sw.js, REPRISE.txt, LISEZ-MOI.txt ; rouvrir l'appli 2 fois.
+
+
+=== SESSION 40, LOT 44 (v2.64.0-pwa121, TERMINE) : messagerie — couper le son d'un 1 a 1 ===
+ [x] extras29.js : bouton 🔇/🔔 dans « options » d'une discussion 1 a 1 (cle sm_msg_mute = « u:<uid> » ; les groupes gardent l'id seul). Discussion muette : pastille grise, non comptee dans la pastille Plus / menu / titre (unread1 remplace M.D.unread).
+ [x] extras21.js : notify() ignore les messages d'une discussion muette (pas de toast ni de Notification). Les defis aussi.
+ [x] Test msg2-test.js (FR + EN) OK ; lang10/langue/lang6 OK. Version 2.64.0, sw.js 2.64.0-pwa121. Pas de SQL.
+ RESTE : « en train d'ecrire… » (SQL lot 11) ; photos ; vue des groupes cote Admin (policy de lecture deja prevue en SQL lot 9) ; statut « en ligne ».
+ A FAIRE par l'utilisateur : renvoyer extras29.js, extras21.js, core.js, extras3.js, sw.js, REPRISE.txt, LISEZ-MOI.txt ; rouvrir l'appli 2 fois.
+
+
+=== SESSION 40, LOT 45 (v2.65.0-pwa122, TERMINE) : Admin — moderation des groupes de discussion ===
+ [x] extras30.js (NOUVEAU, apres extras29.js dans index.html + sw.js) : #/admin/groupes (lien en bas de l'accueil Admin, admin autorise seulement) = liste des groupes (nom, emoji, nb de membres, membres, createur en 👑). Les MESSAGES ne se chargent que sur demande (« 👁 Voir les messages », avec avertissement : usage moderation seulement) : 60 derniers, bouton 🗑 pour supprimer un message pour tout le groupe. Lecture + suppression seulement. Utilise les policies du SQL lot 9 DEJA presentes (is_admin()) : pas de SQL a relancer.
+ [x] L'Admin reste en francais (voulu). Test : outils-tests/admgrp-test.js (NOUVEAU : lien, page, rien lu avant le clic, texte echappe (pas de HTML injecte), lecture, suppression) OK ; msg2-test, langue, lang6 OK. Version 2.65.0, sw.js 2.65.0-pwa122.
+ A PENSER : la page Confidentialite (extras28.js) ne dit pas que l'admin peut lire les groupes sur signalement ; a ajouter si tu veux en informer les joueurs.
+ RESTE : « en train d'ecrire… » (SQL lot 11) ; photos ; statut « en ligne ».
+ A FAIRE par l'utilisateur : renvoyer extras30.js (nouveau), index.html, sw.js, core.js, extras3.js, REPRISE.txt, LISEZ-MOI.txt ; rouvrir l'appli 2 fois ; Mode admin > Groupes de discussion.
+
+
+=== SESSION 40, LOT 46 (v2.65.1-pwa123, TERMINE) : page Confidentialite — messages et groupes ===
+ [x] extras28.js : nouvelle section « Messages et groupes » (qui peut lire les messages, l'admin seulement sur signalement/abus et peut supprimer, reactions/citations conservees, epingler/couper le son = local). lang-en17.js : traduction EN. Test rgpd-test.js (page EN sans francais restant) OK ; lang10/langue/lang6 OK. Version 2.65.1, sw.js 2.65.1-pwa123. Pas de SQL.
+ RESTE : « en train d'ecrire… » (SQL lot 11) ; photos ; statut « en ligne ».
+ A FAIRE par l'utilisateur : renvoyer extras28.js, lang-en17.js, core.js, extras3.js, sw.js, REPRISE.txt, LISEZ-MOI.txt ; rouvrir l'appli 2 fois.
+
+
+=== SESSION 41, LOT 47 (v2.65.2-pwa124, TERMINE) : accueil — correction de bugs d'affichage ===
+ [x] style.css (fin de fichier) : le sélecteur « Cartes / Autres jeux » (.modes) touchait les bords de l'écran -> aligné sur les cartes (width: calc(100% - 32px)) ; boutons « Surprends-moi » / « Mon trône » moins serrés (padding 14px 8px, 15px, nowrap, minmax(0,1fr)).
+ [x] app.js (page d'accueil) : le 👋 de « Bonjour <nom> 👋 » ne se retrouve plus seul sur la ligne suivante (espace insécable).
+ [x] Version 2.65.2 (core.js, extras3.js), sw.js 2.65.2-pwa124. Test accueil-test.js OK, aucune erreur JS ; captures 400 px vérifiées.
+ A FAIRE par l'utilisateur : renvoyer style.css, app.js, core.js, extras3.js, sw.js, REPRISE.txt ; rouvrir l'appli 2 fois. Pas de SQL.
+ Si d'autres bugs d'accueil existent (autre écran, thème clair, anglais) : dire lesquels, je n'ai trouvé que ceux-ci en FR/téléphone.
+
+
+=== SESSION 41, LOT 48 (v2.66.0-pwa125, TERMINE) : messagerie — « en train d'écrire… » ===
+ [x] supabase.sql LOT 11 (A RELANCER, relançable sans risque) : table « ecriture » (1 ligne par joueur, sans lecture directe) + fonctions ecrit_set(p_cible) / ecrit_get(p_cible), fenêtre de 6 s en heure du serveur. Seuls les membres d'un groupe voient qui écrit ; en 1 à 1, seul le destinataire voit.
+ [x] extras31.js (NOUVEAU, après extras30.js dans index.html + sw.js) : envoi pendant la frappe (au plus 1 fois / 3 s), lecture toutes les 2,5 s seulement quand une discussion est ouverte ; affiche « ✏️ Anto écrit… » / « Anto et Zoé écrivent… » (EN : is typing / are typing) au-dessus de la zone de saisie. Texte inséré sans HTML. Sans le SQL : rien ne s'affiche, aucune erreur (la fonction se coupe seule).
+ [x] Test outils-tests/typing-test.js (NOUVEAU : limite d'envoi, 1 à 1, vidage, plusieurs personnes + HTML échappé, retrait hors discussion) FR + EN OK ; msg2, lang10, langue, lang6, accueil OK. Version 2.66.0, sw.js 2.66.0-pwa125.
+ Option en réserve : désactiver l'envoi via localStorage sm_typing_off=1 (pas encore de bouton dans l'appli).
+ RESTE (dans l'ordre) : photos ; statut « en ligne » (même principe que l'écriture : table + fonction, lot 12).
+ A PENSER : page Confidentialité (extras28.js) pourrait mentionner que « en train d'écrire » est visible de l'interlocuteur.
+ A FAIRE par l'utilisateur : relancer supabase.sql (lot 11) dans Supabase ; renvoyer extras31.js (nouveau), index.html, sw.js, core.js, extras3.js, supabase.sql, REPRISE.txt ; rouvrir l'appli 2 fois.
+
+
+=== SESSION 41, LOT 49 (v2.67.0-pwa126, TERMINE) : messagerie — statut « en ligne » ===
+ [x] supabase.sql LOT 12 (A RELANCER, relançable sans risque) : table « presence » (sans lecture directe) + fonctions presence_ping() / presence_off() / presence_get(uuid[]). « En ligne » = signe de vie de moins de 150 s (heure du serveur).
+ [x] extras32.js (NOUVEAU, après extras31.js dans index.html + sw.js) : signe de vie toutes les 60 s (appli visible seulement) ; pastille verte sur l'avatar dans la liste des discussions, les contacts et l'en-tête d'une discussion (« 🟢 En ligne ») ; lecture toutes les 30 s sur la page Messages. Bouton « 🟢 Statut en ligne : visible / 🔕 masqué » sous la liste des discussions : masqué = plus de signe de vie + ligne supprimée sur le serveur (localStorage sm_presence_off). Sans le SQL : rien ne s'affiche, aucune erreur.
+ [x] Test outils-tests/presence-test.js (NOUVEAU) FR + EN OK ; msg2, typing, lang10, langue, lang6, accueil OK. Version 2.67.0, sw.js 2.67.0-pwa126.
+ RESTE : photos dans les discussions (stockage Supabase Storage : bucket + règles, lot 13) ; page Confidentialité (extras28.js) : mentionner « en train d'écrire » et « en ligne » + comment les masquer.
+ A FAIRE par l'utilisateur : relancer supabase.sql (lot 12) ; renvoyer extras32.js (nouveau), index.html, sw.js, core.js, extras3.js, supabase.sql, REPRISE.txt ; rouvrir l'appli 2 fois. Le lot 11 (v2.66.0) doit être fait avant si ce n'est pas déjà fait.
+
+
+=== SESSION 41, LOT 50 (v2.67.1-pwa127, TERMINE) : page Confidentialité + masquage complet ===
+ [x] extras28.js : nouvelle rubrique « Statut « en ligne » et « en train d'écrire » » (visible par les autres, expire vite, rien de conservé, comment se masquer). Traduction EN dans lang-en17.js.
+ [x] extras31.js : se masquer (bouton « Statut en ligne » de extras32.js, clé localStorage sm_presence_off) coupe AUSSI l'envoi du « en train d'écrire » (la page le promet). sm_typing_off reste possible.
+ [x] Tous les tests OK (typing, presence, lang6, lang10, langue, msg2, accueil), aucune erreur JS. Pas de nouveau SQL dans ce lot. Version 2.67.1, sw.js 2.67.1-pwa127.
+ RESTE : photos dans les discussions (Supabase Storage : bucket « messages-photos » + règles, lot 13 ; envoi depuis la zone de saisie, réduction de l'image côté téléphone ~1000 px / JPEG, affichage dans la bulle, suppression avec le message et avec le compte, signalement).
+ A FAIRE par l'utilisateur : remplacer le dépôt par le zip complet ; rouvrir l'appli 2 fois. Les lots SQL 11 et 12 doivent avoir été relancés.
+
+
+=== SESSION 41, LOT 51 (v2.68.0-pwa128, TERMINE) : messagerie — photos dans les discussions ===
+ [x] supabase.sql LOT 13 (A RELANCER, relançable sans risque) : table « photos » (sans lecture directe, 150 Ko max, JPEG seulement) + fonctions envoyer_photo(p_kind, p_cible, p_data, p_reponse) et photo_get(p_kind, p_id) ; déclencheurs : supprimer un message (1 à 1 ou groupe) supprime sa photo ; supprimer le compte / le groupe aussi. Limites : 20 photos / heure, + les limites de messages existantes (30 / h en 1 à 1, 120 / h en groupe). Mêmes règles de visibilité que les messages ; l'administrateur du site peut voir (modération).
+ [x] extras33.js (NOUVEAU, après extras32.js dans index.html + sw.js) : bouton 📷 dans la zone de saisie (1 à 1 et groupes) -> choix de la photo -> réduction à 1000 px max en JPEG (<= 180000 caractères) -> aperçu « Envoyer cette photo ? » -> envoi. Une photo est un message « 📷 Photo » : remplacé par l'image (chargée à la demande, gardée en mémoire) ; toucher l'image = plein écran + « Enregistrer ». Citation / réaction / suppression / signalement du message restent possibles (toucher à côté de l'image). Sans le SQL : message d'erreur clair à l'envoi, rien ne casse.
+ [x] extras29.js : expose window.SMMsg.loadG (rafraîchit les groupes tout de suite après l'envoi). extras28.js + lang-en17.js : rubrique « Photos dans les discussions » dans la page Confidentialité.
+ [x] Test outils-tests/photos-test.js (NOUVEAU : 1 à 1 + groupe, réduction d'une photo de 2,2 Mo à ~120 Ko, aperçu, annulation, plein écran, pas de menu parasite) FR + EN OK ; typing, presence, msg2, lang6, lang10, langue, accueil OK ; aucune erreur JS. Version 2.68.0, sw.js 2.68.0-pwa128.
+ LIMITES CONNUES : la modération n'affiche pas encore la photo dans le panneau Admin des signalements (l'admin la voit dans la discussion, ou supprime le message) ; pas d'envoi de plusieurs photos à la fois ; pas de légende.
+ RESTE (idées) : afficher la photo signalée dans le panneau Admin ; envoi de plusieurs photos ; légende.
+ A FAIRE par l'utilisateur : relancer supabase.sql (lot 13 ; les lots 11 et 12 avant si pas encore faits) ; remplacer le dépôt par le zip complet ; rouvrir l'appli 2 fois ; tester avec 2 comptes (1 à 1 puis groupe).
+
+
+=== SESSION 42, LOT 52 (v2.68.1-pwa129, TERMINE) : admin — voir les photos d'un joueur signalé ===
+ [x] supabase.sql LOT 14 (A RELANCER, relançable sans risque) : fonction admin_photos_de(p_user) réservée à l'administrateur (12 dernières photos envoyées par ce joueur).
+ [x] extras33.js : dans Admin › Signalements, un signalement dont le motif contient « 📷 Photo » reçoit le bouton « 🖼️ Voir ses photos » : fenêtre avec les 12 dernières photos du joueur (date, privé/groupe) ; « 🗑️ Supprimer le message » supprime le message ET la photo pour tout le monde (déclencheur du lot 13) ; toucher une photo = plein écran. Sans le lot 14 : message « Pas encore activé ».
+ [x] Test outils-tests/photos-admin-test.js (NOUVEAU) OK ; photos, msg2, typing, presence, lang6, lang10, langue, accueil OK ; aucune erreur JS. Version 2.68.1, sw.js 2.68.1-pwa129.
+ RESTE (idées, rien d'obligatoire) : envoi de plusieurs photos à la fois ; légende sous une photo ; couper le son d'un 1 à 1 (déjà possible en épinglant/coupant ? voir extras29) ; nettoyage automatique des vieilles photos si la base grossit (ex. > 90 jours).
+ A FAIRE par l'utilisateur : relancer supabase.sql (lots 11, 12, 13, 14 si pas encore faits) ; remplacer le dépôt par le zip complet ; rouvrir l'appli 2 fois.
+
+
+=== SESSION 42, LOT 53 (v2.69.0-pwa130, TERMINE) : plusieurs photos + nettoyage des vieilles photos ===
+ [x] extras33.js : le champ photo accepte jusqu'à 5 photos d'un coup (aperçu en grille « Envoyer ces N photos ? », envoi une par une « … 2/5 », arrêt à la première erreur) ; une photo effacée du serveur s'affiche « 📷 Photo supprimée » (en italique) au lieu de « 📷 Photo ».
+ [x] supabase.sql LOT 15 (A RELANCER, relançable sans risque) : fonction purger_photos(jours = 90), à lancer À LA MAIN dans l'éditeur SQL (select public.purger_photos(90);) — pas accessible depuis l'appli. Mode d'emploi ajouté dans LISEZ-MOI-ADMIN.txt.
+ [x] Test outils-tests/photos-multi-test.js (NOUVEAU : 6 fichiers choisis -> 5 gardés, 5 envois, photo effacée) OK ; photos, photos-admin, msg2, typing, presence, lang6, lang10, langue, accueil OK ; aucune erreur JS. Version 2.69.0, sw.js 2.69.0-pwa130.
+ RESTE (idées seulement) : légende sous une photo (demande un changement de format du message « 📷 Photo ») ; photo signalée directement cliquable depuis le signalement.
+ A FAIRE par l'utilisateur : relancer supabase.sql (lots 11 à 15 si pas encore faits) ; remplacer le dépôt par le zip complet ; rouvrir l'appli 2 fois ; tester avec 2 comptes.
+
+
+=== SESSION 42, RELECTURE DU SQL (v2.69.0, pas de changement de version) ===
+ [x] Le SQL des lots 11 à 15 n'a JAMAIS été exécuté (pas de PostgreSQL dans l'environnement de travail) : relu à la main (syntaxe, noms de colonnes, signatures des fonctions, droits).
+ [x] Une précaution : la colonne « at » (mot-clé SQL) des tables « ecriture » et « presence » est renommée « vu_le » (aucun code JS ne l'utilise). Si le lot 11 ou 12 avait DEJA été lancé avant ce zip, relancer supabase.sql ne renomme pas la colonne ET fait échouer ecrit_set / presence_ping (colonne introuvable) : dans ce cas, lancer d'abord   drop table public.ecriture, public.presence cascade;   puis relancer supabase.sql en entier.
+ SI SUPABASE AFFICHE UNE ERREUR au lancement : copier le message exact et le lot concerné (11 à 15) -> à corriger en priorité avant toute autre fonction.
+
+
+=== v2.71.0 (design) ===
+ [x] design3.css (chargé en dernier) + design3.js (theme-color clair/sombre). Branchés dans index.html et sw.js (VERSION 2.71.0-pwa134). core.js et extras3.js : numéro de version.
+ Corrige : puces (30 jours / Cette semaine…) et liste « Nouvelle partie » presque invisibles en thème clair.
+ Testé : Chromium headless, thèmes clair et sombre, modes Cartes et Autres jeux, aucune nouvelle erreur JS.
+ Idées suivantes : revoir page par page (profil, fin de partie, admin) en thème clair.
+
+
+=== v2.72.0 (design + rappels + animations, TERMINE) ===
+Demande : améliorer Partie en cours, Fin de partie, Profil/Succès, Classements (style actuel conservé) + notifications de rappel + animations plus spectaculaires + bugs.
+ [x] app.js : Partie = bandeau de scores en direct (rang, total, ▲/▼ dernière manche, progression vers l'objectif, aperçu « → total » pendant la saisie), dernière manche repérée dans le tableau.
+ [x] app.js : Fin = podium animé (finPodium) + faits marquants (finFacts : meilleure manche, écart final, manches, changements de leader).
+ [x] app.js : Classement = « 📍 Tu es n° X sur N », ma ligne entourée, lignes qui arrivent en cascade. Profil = carte « Mes succès » (progression, derniers succès, prochain à débloquer : profilSucces).
+ [x] extras36.js (NOUVEAU) : FX.victory (feu d'artifice canvas + confettis + trophée qui rebondit), FX.badges (écran plein « Succès débloqué ! », un par un), compteur animé des scores, touche Entrée = champ suivant puis validation, curseur remis sur le 1er champ après une manche.
+ [x] extras35.js (NOUVEAU) : SMRappel. Préférences > « 🔔 Rappels » : partie en pause (2 h après la dernière manche) + défi du jour (heure au choix 17-21 h, 3 jours programmés), jamais entre 22 h et 8 h. APK : notifications Android programmées (LocalNotifications), même appli fermée. Navigateur : seulement page ouverte.
+ [x] design4.css (NOUVEAU), core.js (VERSION, option rappel), sw.js (2.72.0-pwa135), index.html, extras3.js.
+ Bugs trouvés : aucun plantage JS (test Chromium, 4 pages + actions). Rien à corriger dans le workflow APK : il copie déjà tout ce que index.html référence ; le plugin LocalNotifications y est déjà installé.
+ Tests faits : Chromium format téléphone, thème sombre, mode Cartes (pas d'essai sur vrai téléphone ni en thème clair complet).
+ Idées suivantes : revoir en thème clair la feuille de score et la fin de partie ; rappel quand un ami te dépasse (demande le serveur) ; essai réel des notifications sur l'APK.
+ A FAIRE par l'utilisateur : remplacer le dépôt GitHub par le zip complet, lancer « Build APK », installer l'APK, activer Plus > Paramètres > Préférences > Rappels et accepter l'autorisation Android.
+
+
+=== v2.73.0 (sons, animations, 3 rappels de plus, TERMINE) ===
+ [x] extras37.js (NOUVEAU) : sons enrichis (FX.sfx : tic au toucher, pièce, roulement de tambour avant la fin, fanfare, jingle succès, changement de leader), cartes qui arrivent en cascade, +N / −N qui s'envole au-dessus de chaque joueur, couronne qui tombe sur le nouveau leader (+ message), rebond des onglets et des interrupteurs. Respecte « Sons » et « Fond et effets animés ».
+ [x] extras35.js : 3 rappels en plus, chacun avec son interrupteur dans Préférences > Rappels : « Un ami m'a dépassé » (détecté à l'ouverture de l'appli : message + notification), « Série de victoires en danger » (série >= 2, aucune partie aujourd'hui, programmé), « Résumé de la semaine » (dimanche 18 h, programmé).
+ [x] design4.css, core.js (2.73.0, options rappel_ami / rappel_serie / rappel_sem), sw.js (2.73.0-pwa136), index.html, extras3.js.
+ LIMITE : « ami t'a dépassé » ne peut pas arriver appli fermée (il faudrait un serveur de notifications push) ; le texte du résumé de la semaine est calculé à la dernière ouverture.
+ Test : Chromium téléphone, aucune erreur JS ; pas d'essai sur vrai téléphone.
+
+
+=== v2.74.0 (anti-gel de l'animation, TERMINE) ===
+ Cause probable des gels : intro de lancement (apk-pont.js) trop lourde (28 étoiles + 12 symboles qui tournent en boucle, rayons à masque, ombre animée, 22 éclats) pendant que l'appli dessous se charge et dessine encore ; + mesure de fluidité qui se lançait en même temps ; + feu d'artifice de victoire avec beaucoup de particules.
+ [x] extras38.js (NOUVEAU) : allège l'intro SANS toucher au workflow (observe #smIntro) : appli masquée dessous, vitesse x1,45 (~4 s), fermeture automatique, sautée si « Fond et effets animés » coupé / mode éco / appareil jugé lent ; mesure de fluidité décalée pendant l'intro ; sécurité à 7 s.
+ [x] design4.css : décors coûteux retirés de l'intro (étoiles en trop, symboles, rayons, ombre animée, éclats pairs, scale final).
+ [x] extras36.js : feu d'artifice allégé (moins de particules, 5 tirs, 6,5 s max, s'arrête si l'appli est en arrière-plan, rendu sans mode « lighter »), moins de confettis.
+ [x] core.js / sw.js (2.74.0-pwa137) / index.html / extras3.js.
+ Si ça gèle encore : essayer Paramètres > Fluidité > « Toujours fluide » ; envoyer dans quel écran ça gèle.

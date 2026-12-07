@@ -1,0 +1,115 @@
+/* ScoreMaster v2.72.0 — DESIGN 4 (chargé après design3.css). Garde le style actuel ; ajoute : feuille de score vivante, fin de partie, succès, classement, rappels.
+   Retirer <link ... design4.css> pour revenir comme avant. */
+
+/* ===== Feuille de score : bandeau de scores en direct ===== */
+.card.live{position:sticky;top:70px;z-index:19;padding:10px 10px 4px}
+.card.live .lv{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(78px,1fr);gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.lt{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px 7px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);scroll-snap-align:start;min-width:0;transition:transform .3s,box-shadow .3s,border-color .3s}
+.lt.first{border-color:rgba(var(--rgb),.7);background:linear-gradient(160deg,rgba(var(--rgb),.28),rgba(var(--rgb),.06));box-shadow:0 0 18px rgba(var(--rgb),.35)}
+.lt .lm{font-size:15px;line-height:1}
+.lt .ln{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lt .lsc{font-size:26px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}
+.lt .ld{font-size:11px;font-weight:800;opacity:.8}.lt .ld.up{color:#4ade80}.lt .ld.dn{color:#f87171}
+.lt .pv{min-height:13px;font-size:11px;font-weight:800;color:var(--a2)}
+.lt .bar{width:100%;height:4px;margin-top:2px}
+.lt.bump{animation:ltBump .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ltBump{0%{transform:scale(1)}30%{transform:scale(1.12);box-shadow:0 0 26px rgba(var(--rgb),.8)}100%{transform:scale(1)}}
+.card.live .lr{margin:2px 0 0;text-align:center}
+.tbl thead th{position:sticky;top:0}
+.tbl tbody tr.newest{animation:rowIn .6s ease both;background:rgba(var(--rgb),.12)}
+@keyframes rowIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.sc{font-size:20px;font-weight:800;text-align:center}
+.stp .mini2{width:40px;height:40px}
+body[data-look=clair] .lt{background:rgba(20,20,50,.05);border-color:rgba(20,20,50,.14)}
+body[data-look=clair] .lt .lsc{color:#1b1b2e}
+
+/* ===== Fin de partie ===== */
+.trophy.shine{animation:trophyPop 1.2s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes trophyPop{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.25) rotate(6deg);opacity:1;filter:drop-shadow(0 0 30px rgba(250,204,21,.9))}100%{transform:scale(1) rotate(0)}}
+.fpod .pod{animation:podIn .8s var(--d,0s) cubic-bezier(.2,1.2,.4,1) both}
+.fpod .blk{animation-delay:var(--d,.3s)}
+@keyframes podIn{from{opacity:0;transform:translateY(40px) scale(.8)}to{opacity:1;transform:none}}
+.facts{display:grid;gap:8px;margin:14px 0}
+.facts>div{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);animation:rowIn .5s both}
+.facts>div:nth-child(2){animation-delay:.15s}.facts>div:nth-child(3){animation-delay:.3s}
+.facts i{font-style:normal;font-size:24px}
+.facts span{display:flex;flex-direction:column;min-width:0}.facts b{font-size:14px}.facts small{opacity:.75}
+body[data-look=clair] .facts>div{background:rgba(20,20,50,.045);border-color:rgba(20,20,50,.1)}
+#fw{position:fixed;inset:0;width:100%;height:100%;z-index:2147480000;pointer-events:none}
+
+/* ===== Écran « Succès débloqué » ===== */
+#achov{position:fixed;inset:0;z-index:2147481000;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 45%,rgba(60,12,36,.88),rgba(6,6,13,.94));animation:achIn .35s ease both;overflow:hidden}
+#achov.out{opacity:0;transition:opacity .35s}
+@keyframes achIn{from{opacity:0}to{opacity:1}}
+#achov .rays{position:absolute;left:50%;top:44%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,rgba(255,200,120,.22) 0 7deg,transparent 7deg 20deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 55%);mask-image:radial-gradient(circle,#000 0,transparent 55%);animation:raysSpin 18s linear infinite}
+@keyframes raysSpin{to{transform:rotate(360deg)}}
+.achcard{position:relative;z-index:1;width:min(86vw,340px);padding:28px 20px 22px;text-align:center;border-radius:28px;color:#fff;background:linear-gradient(160deg,rgba(var(--rgb),.35),rgba(20,8,20,.9));border:1px solid rgba(255,255,255,.25);box-shadow:0 0 60px rgba(var(--rgb),.5);animation:achCard .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes achCard{from{opacity:0;transform:scale(.6) translateY(40px)}to{opacity:1;transform:none}}
+.achem{font-size:84px;line-height:1.1;filter:drop-shadow(0 0 26px rgba(250,204,21,.8));animation:achEm 1s .15s cubic-bezier(.2,1.8,.4,1) both,bob 3s 1.2s ease-in-out infinite}
+@keyframes achEm{from{transform:scale(0) rotate(-200deg)}to{transform:scale(1) rotate(0)}}
+.achk{display:block;margin-top:6px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--a2)}
+.achcard h2{margin:6px 0 4px;font-size:24px;color:#fff;justify-content:center}
+.achcard h2::before{display:none}
+.achcard p{margin:0 0 16px;opacity:.85}
+.achn{display:block;margin-top:8px;opacity:.7}
+
+/* ===== Classement ===== */
+.mepos{margin:10px 0 0;text-align:center;padding:8px 12px;border-radius:14px;background:rgba(var(--rgb),.14);border:1px solid rgba(var(--rgb),.35)}
+.list .pl{animation:rowIn .45s calc(var(--k,0) * 50ms) both}
+.list .pl.me{border-color:rgba(var(--rgb),.8);box-shadow:0 0 0 2px rgba(var(--rgb),.25)}
+.podium .pod{animation:podIn .7s cubic-bezier(.2,1.2,.4,1) both}
+.podium .p2{animation-delay:.1s}.podium .p1{animation-delay:.25s}.podium .p3{animation-delay:.05s}
+
+/* ===== Profil / succès ===== */
+.psucc h2 small{margin-left:8px;opacity:.7;letter-spacing:0}
+.chipsA{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chipsA span{width:42px;height:42px;display:grid;place-items:center;font-size:22px;border-radius:14px;background:linear-gradient(160deg,rgba(var(--rgb),.3),rgba(var(--rgb),.06));border:1px solid rgba(var(--rgb),.5);animation:pop .5s both}
+.nextA{display:flex;gap:12px;align-items:center;margin-top:8px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.2)}
+.nextA>span{font-size:34px;filter:grayscale(.7)}.nextA>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nextA .bar{height:6px}
+body[data-look=clair] .nextA{background:rgba(20,20,50,.04);border-color:rgba(20,20,50,.2)}
+.ach .a.ok{animation:pop .5s both,okGlow 3s 1s ease-in-out infinite}
+@keyframes okGlow{0%,100%{box-shadow:0 0 16px rgba(var(--rgb),.2)}50%{box-shadow:0 0 30px rgba(var(--rgb),.5)}}
+.ach .a.ok.rar3{background:linear-gradient(160deg,rgba(245,158,11,.3),rgba(245,158,11,.05));position:relative;overflow:hidden}
+.ach .a.ok.rar3::after{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg);animation:shine 3.6s 1s ease-in-out infinite}
+@keyframes shine{to{left:130%}}
+
+/* ===== Rappels (préférences) ===== */
+.rappel{margin-top:10px;padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)}
+.rappel .chips{margin:8px 0 12px}.rappel .rst{margin:8px 0 0}
+body[data-look=clair] .rappel{background:rgba(20,20,50,.04);border-color:rgba(20,20,50,.1)}
+
+body.calme .achem,body.calme .achcard,body.calme .rays,body.calme .lt.bump,body.calme .fpod .pod,body.calme .trophy.shine{animation:none!important}
+@media (prefers-reduced-motion:reduce){#achov .rays,.achem{animation:none!important}}
+
+/* ===== v2.73.0 : animations d'interface ===== */
+#root.enter>*{animation:cardIn .55s calc(var(--i,0) * 55ms) cubic-bezier(.2,1,.3,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+.lt{overflow:visible}
+.flt{position:absolute;left:50%;top:6px;font-style:normal;font-weight:900;font-size:20px;pointer-events:none;transform:translateX(-50%);animation:fltUp 1.2s ease-out both;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.flt.up{color:#4ade80}.flt.dn{color:#f87171}
+@keyframes fltUp{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.25)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
+.lt.crowned{animation:crownWin 1.3s cubic-bezier(.3,1.5,.5,1)}
+.lt.crowned::before{content:"👑";position:absolute;top:-16px;left:50%;font-size:22px;transform:translateX(-50%);animation:crownDrop 1.3s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes crownWin{0%{transform:scale(1)}35%{transform:scale(1.14);box-shadow:0 0 34px rgba(250,204,21,.8)}100%{transform:scale(1)}}
+@keyframes crownDrop{0%{opacity:0;transform:translate(-50%,-40px) rotate(-30deg)}40%{opacity:1;transform:translate(-50%,0) rotate(8deg)}100%{opacity:1;transform:translate(-50%,0) rotate(0)}}
+.tabs a span.tbn{animation:tabBn .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes tabBn{0%{transform:scale(1)}40%{transform:scale(1.45) translateY(-4px)}100%{transform:scale(1)}}
+.sw.swp i{animation:swPop .4s cubic-bezier(.3,1.8,.5,1)}
+@keyframes swPop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.btn:active,button.btn:active{transform:scale(.96)}
+body.calme #root.enter>*,body.calme .flt,body.calme .lt.crowned,body.calme .lt.crowned::before,body.calme .tabs a span.tbn,body.calme .sw.swp i{animation:none!important}
+@media (prefers-reduced-motion:reduce){#root.enter>*,.flt,.lt.crowned,.lt.crowned::before{animation:none!important}}
+
+/* ===== v2.74.0 : intro de lancement allégée (APK) ===== */
+html.smi-on body>*:not(#smIntro):not(script){visibility:hidden!important}
+html.smi-on body::before,html.smi-on body::after,html.smi-on #deco{animation:none!important}
+body #smIntro .d:nth-child(n+11),body #smIntro .p,body #smIntro .ry,body #smIntro .bs:nth-child(even){display:none!important}
+body #smIntro .d{animation-iteration-count:3!important}
+body #smIntro .ico{animation:smiLogo 1s cubic-bezier(.2,1.5,.4,1) 2.75s both!important;box-shadow:0 0 36px 6px rgba(225,29,72,.45)}
+body #smIntro .ico:after{display:none}
+body #smIntro .sh{animation:none!important}
+body #smIntro,body #smIntro *{will-change:auto}
+body #smIntro .cd,body #smIntro .dc,body #smIntro .ico,body #smIntro .fl,body #smIntro .gl,body #smIntro .rg{will-change:transform,opacity}
+body #smIntro.out{transform:none!important;transition:opacity .35s ease!important}
+body #smIntro.liteout{opacity:0;transition:opacity .35s ease}
